@@ -17,7 +17,7 @@ const S=v=>String(v??'').trim();
 const kx=e=>e.chiave||('n:'+S(e.nome).toLowerCase());
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
 
-const LS='allenamenti-v1',LB='allenamenti-bozza-v1',LT='allenamenti-timer-v1',LK='allenamenti-backup-v1',LM='allenamenti-mattino-v1',LU='allenamenti-suono-v1',LP='allenamenti-palestra-v1',LSC='allenamenti-scheda-v1',LST='allenamenti-storico-v1',LX='allenamenti-da-copiare-v1';
+const LS='allenamenti-v1',LB='allenamenti-bozza-v1',LT='allenamenti-timer-v1',LK='allenamenti-backup-v1',LM='allenamenti-mattino-v1',LU='allenamenti-suono-v1',LP='allenamenti-palestra-v1',LSC='allenamenti-scheda-v1',LST='allenamenti-storico-v1',LX='allenamenti-da-copiare-v1',LC='allenamenti-copia-v1',LI='allenamenti-impostazioni-v1';
 const CFG0={giro:'1',inizio:null,mesociclo:1,inizioBlocco:null,fase:2,fasi:[],abituati:{}};
 const normCfg=x=>({...CFG0,...x,giro:String(x?.giro??'1'),mesociclo:+x?.mesociclo||1,fase:[2,3,4].includes(+x?.fase)?+x.fase:2,fasi:Array.isArray(x?.fasi)?x.fasi:[],abituati:x?.abituati||{}});
 let scheda=null,storico={sedute:[]},sedute=[],cfg=normCfg({});
@@ -30,7 +30,7 @@ let statGiro=null,statEs=null,statW='S2',statP=null,rifai=null;
 /* ---------- bozza: resta nel telefono finché non salvi ---------- */
 const leggiLS=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const scriviLS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-function persisti(){Object.values(bozza.per).forEach(p=>{if(!bozzaPiena(p)){delete p.t0;delete p.t1;delete p.pal}});if(scheda)Object.values(bozza.per).forEach(p=>{if(!p.pal&&bozzaPiena(p))p.pal=palBase()});scriviLS(LB,Object.keys(bozza.per).length?bozza:null)}
+function persisti(){Object.values(bozza.per).forEach(p=>{if(!bozzaPiena(p)){delete p.t0;delete p.t1;delete p.pal}});if(scheda)Object.values(bozza.per).forEach(p=>{if(!p.pal&&bozzaPiena(p))p.pal=palBase()});scriviLS(LB,Object.keys(bozza.per).length?bozza:null);if(imp.schermo)sveglio()}
 function leggiBozza(d){
   let b=leggiLS(LB);const caldo=!!(d&&d.per&&typeof d.per==='object');if(caldo)b=d;
   if(!b||!b.per)return;
@@ -57,14 +57,17 @@ function righe(es){
 }
 
 /* ---------- salvataggio: prima si scrive nel telefono, poi si aggiorna lo schermo. Se la scrittura fallisce, chi chiama lo dice. ---------- */
+/* copia fuori dal telefono: quando={ultima copia consegnata}, scaricato={file solo scaricato, da mettere al sicuro}. Ogni modifica alle sedute rende vecchio il file scaricato. */
+const copiaBk=()=>leggiLS(LC)||{};
+const daCopiare=()=>{scriviLS(LX,1);const c=copiaBk();if(c.scaricato){delete c.scaricato;scriviLS(LC,c)}};
 const scriviForte=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 async function scriviSeduta(s){
   const l=sedute.some(x=>x.id===s.id)?sedute.map(x=>x.id===s.id?s:x):[...sedute,s];
-  scriviForte(LS,{sedute:l,cfg});sedute=l;scriviLS(LX,1);
+  scriviForte(LS,{sedute:l,cfg});sedute=l;daCopiare();
 }
 async function cancellaSeduta(id){
   const l=sedute.filter(x=>x.id!==id);
-  scriviForte(LS,{sedute:l,cfg});sedute=l;scriviLS(LX,1);
+  scriviForte(LS,{sedute:l,cfg});sedute=l;daCopiare();
 }
 async function scriviCfg(patch){
   const c=normCfg({...cfg,...patch});
@@ -257,7 +260,7 @@ function cardEs(es,s,H){
   const c=consiglio(es,s,H),reg=regDi(es,H),us=u?allen(u.e):[],prop=proposte(rows,u,un);let n=0,a=0;
   const rr=rows.map((r,i)=>{const av=isAvv(r),k=av?-1:n++,nome=av?'avvicinamento '+(++a):'serie '+(k+1);
     const ph=prop[i];
-    const f=(col,l,m)=>`<input id="i-${esc(es.id)}-${i}-${col}" data-i="${i}" data-c="${col}" inputmode="${m}" autocomplete="off"${col==='rep'&&r.cop?' class="cop"':''} aria-label="${esc(es.nome)}, ${nome}, ${l}" ${col==='peso'?`placeholder="${esc(ph)}"`:''} value="${esc(r[col])}">`;
+    const f=(col,l,m)=>`<input id="i-${esc(es.id)}-${i}-${col}" data-i="${i}" data-c="${col}" inputmode="${m}" autocomplete="off"${(col==='rep'&&r.cop)||(col==='peso'&&r.sug)?' class="cop"':''} aria-label="${esc(es.nome)}, ${nome}, ${l}" ${col==='peso'?`placeholder="${esc(ph)}"`:''} value="${esc(r[col])}">`;
     return `<div class="serie${r.ok?' fatta':''}${av?' avv':''}"><i>${av?'a'+a:k+1}</i>${f('peso','peso in '+UN[un],'decimal')}${f('rep','ripetizioni','numeric')}${f('rir','RIR reale','decimal')}<button type="button" class="okb" data-a="ok" data-i="${i}" aria-pressed="${!!r.ok}" aria-label="${esc(es.nome)}, ${nome} fatta">✓</button></div>`}).join('');
   const pan=panEs[es.id];
   return `<article class="ex c-${esc(s.colore)}" data-es="${esc(es.id)}">
@@ -311,11 +314,15 @@ function boxGinocchia(f){
    <p class="allerta" id="ginAv"${segnali(f)?'':' hidden'}>Dolore articolare, gonfiore o peggioramento: sospendi l’esercizio interessato e chiedi rivalutazione.</p>`;
 }
 const riassGin=f=>FASI.slice(0,3).filter(([k])=>S(f[k+'D'])||S(f[k+'S'])).map(([k,t])=>t.toLowerCase()+' '+(S(f[k+'D'])||'–')+'/'+(S(f[k+'S'])||'–')).join(', ')||'da compilare';
+/* cosa c'è dentro «Fine seduta» quando è chiusa */
+const riassFine=f=>[S(f.pendenza)&&S(f.pendenza).replace(/\s*%$/,'')+'%',S(f.velocita)&&S(f.velocita)+' km/h',S(f.kcal)&&S(f.kcal)+' kcal',S(f.fatica)&&'nota ✓'].filter(Boolean).join(' · ')||'pendenza, km/h, note';
 const manca2=s=>typeof s.ginocchia!=='string'&&s.ginocchia?.mattino?.d==null&&s.ginocchia?.mattino?.s==null;
+/* «Non ora» rinvia di tre ore o alla prossima apertura; «Salta» vale per sempre, per quella seduta e le più vecchie */
+let rinvio=null;
 function bannerMattino(){
-  const s=recenti()[0];if(!s)return '';const g=giorniFa(s.data);
-  if(!(g===1||g===2)||!manca2(s)||leggiLS(LM)===s.id)return '';
-  return `<div class="box mattino" data-mid="${esc(s.id)}"><p><b>Ginocchia la mattina dopo ${esc(lab(s.seduta))}</b> (${esc(dataBreve(s.data))}), dolore 0–10</p><div class="rowc"><label class="inl">D ${scala('mD','','Destro, mattina dopo').replace('data-fine','data-m')}</label><label class="inl">S ${scala('mS','','Sinistro, mattina dopo').replace('data-fine','data-m')}</label>${btn('mattino','Salva','primary')}${btn('nomattino','Non ora')}</div></div>`;
+  const l=recenti().filter(s=>[1,2].includes(giorniFa(s.data))),k=l.findIndex(s=>s.id===leggiLS(LM)),s=(k<0?l:l.slice(0,k)).find(manca2);
+  if(!s||(rinvio&&rinvio.id===s.id&&Date.now()<rinvio.fino))return '';
+  return `<div class="box mattino" data-mid="${esc(s.id)}"><p><b>Ginocchia la mattina dopo ${esc(lab(s.seduta))}</b> (${esc(dataBreve(s.data))}), dolore 0–10</p><div class="rowc"><label class="inl">D ${scala('mD','','Destro, mattina dopo').replace('data-fine','data-m')}</label><label class="inl">S ${scala('mS','','Sinistro, mattina dopo').replace('data-fine','data-m')}</label>${btn('mattino','Salva','primary')}${btn('dopomattino','Non ora')}${btn('nomattino','Salta')}</div></div>`;
 }
 function conta(){
   const s=sedScheda(sel);let prev=0,fatte=0,noRep=0,noRir=0,saltati=[],soloPeso=0,noPeso=0;
@@ -323,10 +330,13 @@ function conta(){
     prev+=serieDi(e);fatte+=v.length;noRep+=v.filter(r=>!S(r.rep)).length;noRir+=v.filter(r=>!S(r.rir)).length;
     if(v.some(r=>S(r.peso)))noPeso+=v.filter(r=>!S(r.peso)).length;
     soloPeso+=l.filter(r=>!fattaR(r)&&(S(r.peso)||S(r.rep))).length;if(v.length<serieDi(e))saltati.push(e.nome+' '+v.length+'/'+serieDi(e))});
-  return{prev,fatte,noRep,noRir,noPeso,saltati,soloPeso};
+  const p=perSed(sel);
+  return{prev,fatte,noRep,noRir,noPeso,saltati,soloPeso,noCardio:!p.edit&&!!S(s.cardio)&&!S(p.fine.cardioMin),vecchia:dataVecchia(p)};
 }
 const durata=p=>{const m=p.t0&&p.t1?Math.round((p.t1-p.t0)/6e4):0;return m>=5&&m<=240?m:null};
 const dataSed=p=>p.data||(p.t0?iso(new Date(p.t0)):oggi());
+/* workout lasciato a metà un altro giorno: prima di salvare si chiede la data. Non se l'hai scelta tu, né se hai solo passato la mezzanotte. */
+const dataVecchia=p=>!p.edit&&!p.data&&p.t0&&dataSed(p)!==oggi()&&Date.now()-p.t0>216e5?dataSed(p):null;
 const nelGiro=d=>meso(d)===cfg.mesociclo&&String(d.giro)===String(cfg.giro);
 /* dopo una correzione si torna dove la seduta si vede: nel workout se è di questo giro, altrimenti nello storico */
 const torna=d=>nelGiro(d)?d.seduta:'storico';
@@ -343,8 +353,7 @@ function mostraConferma(){
   if(d>0)window.scrollBy(0,d);
 }
 function pulsanteSalva(){
-  const b=$('view').querySelector('[data-a=salva],[data-a=salvaOk]');if(!b)return;
-  b.disabled=salvo===sel;b.textContent=b.disabled?'Salvo…':b.dataset.a==='salvaOk'?'Salva così':perSed(sel).edit?'Salva la correzione':'Salva seduta';
+  $('view').querySelectorAll('[data-a=salva],[data-a=salvaOk]').forEach(b=>{b.dataset.t=b.dataset.t||b.textContent;b.disabled=salvo===sel;b.textContent=b.disabled?'Salvo…':b.dataset.t});
 }
 const ginDaFare=f=>['durante','dopo'].some(k=>!S(f[k+'D'])||!S(f[k+'S']));
 /* workout già fatto in questo giro: resta compilato, in sola lettura, finché non passi al giro nuovo */
@@ -368,20 +377,21 @@ function renderSeduta(){
   const gia=recenti().find(d=>d.seduta===sel&&nelGiro(d));
   if(gia&&!bozzaPiena(p)&&rifai!==sel)return renderFatto(gia,s);
   const H=storia(p.edit?.id);
-  const fld=(k,l,m,ph='')=>`<label>${l}<input id="f-${k}" data-fine="${k}" inputmode="${m}" placeholder="${ph}" value="${esc(f[k])}" autocomplete="off"></label>`;
+  const fld=(k,l,m)=>`<label>${l}<input id="f-${k}" data-fine="${k}" inputmode="${m}" value="${esc(f[k])}" autocomplete="off"></label>`;
   const u=recenti().find(x=>x.id!==p.edit?.id),dueInt=s.cardioIntenso&&u&&sedScheda(u.seduta)?.cardioIntenso&&num(u.cardioMin)>0;
   const c=confSalva?conta():null;
   $('view').innerHTML=`<section>${p.edit?`<div class="box mattino"><p><b>Stai correggendo</b> ${esc(s.etichetta)} del ${esc(dataBreve(p.edit.data))} (${esc(nomeGiro(p.edit.giro).toLowerCase())}).</p>${btn('annullaEdit','Annulla la correzione')}</div>`:bannerMattino()}
     <div class="dove">${scegliPal(palDi(sel))}<input id="dataSed" type="date" aria-label="Data della seduta" value="${esc(dataSed(p))}"></div>
     <div class="intg"><div class="th"><h2>${esc(s.etichetta)}<span class="sub">${esc(s.nome)}</span></h2></div>${boxGinocchia(f)}</div>
     <div class="exs">${s.esercizi.map(e=>cardEs(e,s,H)).join('')}</div>
-    <div class="fine"><div class="th finet"><h2>Fine seduta</h2><button type="button" class="btn" id="ginB" data-a="gin"${ginDaFare(f)?'':' hidden'}>Ginocchia: da compilare</button></div>
-      <p class="reg">Cardio previsto: ${esc(s.cardio)}.</p>
+    <div class="fine"><details class="box" data-k="fine"${aperti.has('fine')?' open':''}><summary>Fine seduta<span class="sub" id="fineR">${esc(riassFine(f))}</span></summary>
+        <div class="fgrid tre">${fld('pendenza','Pendenza %','decimal')}${fld('velocita','km/h','decimal')}${fld('kcal','kcal (stima)','numeric')}</div>
+        <label>Note fatica<input id="f-fatica" data-fine="fatica" value="${esc(f.fatica)}" autocomplete="off"></label></details>
       ${dueInt?'<p class="allerta">Anche l’ultimo cardio era di quelli più impegnativi: niente due intensi di fila, oggi tienilo leggero.</p>':''}
-      <div class="fgrid quattro">${fld('cardioMin','Minuti','numeric','20')}${fld('pendenza','Pendenza %','decimal')}${fld('velocita','km/h','decimal')}${fld('kcal','kcal (stima)','numeric')}</div>
-      <label>Note fatica<input id="f-fatica" data-fine="fatica" value="${esc(f.fatica)}" autocomplete="off"></label>
-      ${c?`<div class="box mattino"><p><b>${c.fatte} serie su ${c.prev}.</b> ${c.saltati.length?'Incompleti: '+esc(c.saltati.join(', '))+'. ':''}${c.noRep?pl(c.noRep,'serie','serie')+' senza ripetizioni. ':''}${c.noRir?pl(c.noRir,'serie','serie')+' senza RIR. ':''}${c.noPeso?pl(c.noPeso,'serie','serie')+' senza peso. ':''}${c.soloPeso?pl(c.soloPeso,'serie ha','serie hanno')+' dati senza ✓, fuori dal conteggio. ':''}</p>
-        ${c.saltati.length?`<label>Motivo, se vuoi<input id="f-motivo" data-fine="motivo" value="${esc(f.motivo)}" autocomplete="off"></label>`:''}<div class="acts">${btn('salvaOk','Salva così','primary')}${btn('salvaNo','Torno a completare')}</div></div>`
+      <label class="cmin"><span>Minuti di cardio<small>Previsto: ${esc(s.cardio)}</small></span><input id="f-cardioMin" data-fine="cardioMin" inputmode="numeric" value="${esc(f.cardioMin)}" autocomplete="off"></label>
+      <button type="button" class="btn" id="ginB" data-a="gin"${ginDaFare(f)?'':' hidden'}>Ginocchia: da compilare</button>
+      ${c?`<div class="box mattino"><p><b>${c.fatte} serie su ${c.prev}.</b> ${c.saltati.length?'Incompleti: '+esc(c.saltati.join(', '))+'. ':''}${c.noRep?pl(c.noRep,'serie','serie')+' senza ripetizioni. ':''}${c.noRir?pl(c.noRir,'serie','serie')+' senza RIR. ':''}${c.noPeso?pl(c.noPeso,'serie','serie')+' senza peso. ':''}${c.soloPeso?pl(c.soloPeso,'serie ha','serie hanno')+' dati senza ✓, fuori dal conteggio. ':''}</p>${c.noCardio?'<p><b>Minuti di cardio non scritti.</b> Se non l’hai fatto, scrivi 0.</p>':''}
+        ${c.saltati.length?`<label>Motivo, se vuoi<input id="f-motivo" data-fine="motivo" value="${esc(f.motivo)}" autocomplete="off"></label>`:''}${c.vecchia?`<p><b>Questo workout è iniziato il ${esc(dataBreve(c.vecchia))}.</b> Con quale data lo salvo?</p>`:''}<div class="acts">${c.vecchia?btn('salvaOk','Oggi, '+esc(dataBreve(oggi())),'primary',`data-d="${oggi()}"`)+btn('salvaOk',esc(dataBreve(c.vecchia)),'primary',`data-d="${esc(c.vecchia)}"`):btn('salvaOk','Salva così','primary')}${btn('salvaNo','Torno a completare')}</div></div>`
       :btn('salva',p.edit?'Salva la correzione':'Salva seduta','primary')}
     </div></section>`;
   /* all'ingresso si riapre l'esercizio su cui eri, altrimenti il primo da fare ('' = tutti chiusi) */
@@ -485,6 +495,7 @@ function vBackup(){
   const u=leggiLS(LK);
   return `<p>I dati stanno solo su questo dispositivo. Se lo perdi, lo cambi o svuoti i dati del browser, li recuperi soltanto da un backup: tienine una copia fuori dal telefono, per esempio su Drive.</p>
    <p class="reg">Ultimo backup: ${u?esc(dataBreve(u)):'mai'}.</p>
+   ${copiaBk().scaricato?`<div class="box mattino"><p>Hai scaricato un backup, ma è ancora su questo telefono. Copialo altrove, per esempio su Drive.</p><div class="acts">${btn('bkOk','È al sicuro','primary')}</div></div>`:''}
    <div class="acts">${condivisibile()?btn('exShare','Backup su Drive o altrove','primary')+btn('exJson','Scarica il backup'):btn('exJson','Scarica il backup','primary')}${btn('exCsv','Tabella serie (CSV)')}${btn('exMd','Per Obsidian (Markdown)')}</div>
    ${fb?`<p class="note err">${esc(fb.msg)}</p><textarea class="fb" readonly aria-label="Testo da copiare">${esc(fb.txt)}</textarea>${btn('fbCopia','Copia il testo')}`:''}
    <h3>Ripristina da un backup</h3><p class="reg">Aggiunge solo le sedute che mancano. Non cancella e non sovrascrive niente.</p>
@@ -500,8 +511,16 @@ const testoBackup=()=>JSON.stringify({formato:'registro-allenamenti',versione:2,
 const fileBackup=(txt,est)=>new File([txt],'registro-allenamenti-'+oggi()+est,{type:est==='.json'?'application/json':'text/plain'});
 const estBackup=()=>{try{return ['.json','.txt'].find(x=>navigator.canShare?.({files:[fileBackup('{}',x)]}))}catch(e){}};
 const condivisibile=()=>!!estBackup();
-function backupFatto(){scriviLS(LK,oggi());scriviLS(LX,null);if(sel==='storico')renderStorico();aggAvviso()}
-function scarica(){if(salvaFile('registro-allenamenti-'+oggi()+'.json',testoBackup())){backupFatto();toast('Backup nella cartella Download. Mettine una copia anche fuori dal telefono.')}}
+function backupFatto(quando=new Date().toISOString()){scriviLS(LK,iso(new Date(quando)));scriviLS(LC,{quando});scriviLS(LX,null);if(sel==='storico')renderStorico();aggAvviso()}
+/* un file scaricato sta ancora sul telefono: il promemoria resta finché non dici che è al sicuro */
+function backupScaricato(){scriviLS(LC,{...copiaBk(),scaricato:new Date().toISOString()});scriviLS(LX,1);if(sel==='storico')renderStorico();aggAvviso()}
+const alSicuro=()=>{const c=copiaBk();if(c.scaricato)backupFatto(c.scaricato)};
+function testoAvviso(){
+  const c=copiaBk(),u=c.quando||leggiLS(LK),n=sedute.filter(s=>!u||S(s.correttoIl||s.salvatoIl)>u).length,g=u?giorniFa(iso(new Date(u))):null;
+  if(c.scaricato)return 'Backup scaricato: ora copialo fuori dal telefono.';
+  return (n?pl(n,'seduta','sedute')+' senza backup':'Ci sono modifiche senza backup')+(u?', ultimo '+(g<1?'oggi':g===1?'ieri':g+' giorni fa'):', mai fatto')+'.';
+}
+function scarica(){if(salvaFile('registro-allenamenti-'+oggi()+'.json',testoBackup())){backupScaricato();toast('Backup nella cartella Download. Mettine una copia fuori dal telefono, poi tocca «È al sicuro».')}}
 async function condividi(){
   try{await navigator.share({files:[fileBackup(testoBackup(),estBackup())]});backupFatto();toast('Backup consegnato all’app che hai scelto.',null,3500)}
   catch(e){toast(e?.name==='AbortError'?'Backup non salvato.':'Qui la condivisione non funziona: usa «Scarica il backup».')}
@@ -510,9 +529,9 @@ async function condividi(){
 function aggAvviso(){
   const a=$('avviso'),occupato=pronta&&sedScheda(sel)&&bozzaPiena(bozza.per[sel]),bk=pronta&&leggiLS(LX)&&!(sel==='storico'&&sub==='backup');
   a.hidden=occupato||!(nuovaVersione||bk);if(a.hidden)return;
-  a.innerHTML=nuovaVersione?'<span>C’è una versione nuova dell’app.</span><button type="button" class="btn" data-v="agg">Aggiorna</button>':'<span>Ci sono sedute senza backup.</span><button type="button" class="btn" data-v="bk">Fai il backup</button>';
+  a.innerHTML=nuovaVersione?'<span>C’è una versione nuova dell’app.</span><button type="button" class="btn" data-v="agg">Aggiorna</button>':`<span>${esc(testoAvviso())}</span>${copiaBk().scaricato?'<button type="button" class="btn" data-v="ok">È al sicuro</button>':'<button type="button" class="btn" data-v="bk">Fai il backup</button>'}`;
 }
-$('avviso').addEventListener('click',e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v==='agg')location.reload();if(v==='bk')condivisibile()?condividi():scarica()});
+$('avviso').addEventListener('click',e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v==='agg')location.reload();if(v==='ok')alSicuro();if(v==='bk')condivisibile()?condividi():scarica()});
 const csvTesto=()=>{
   const q=v=>{const t=S(v);return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
   const R=[['origine','mesociclo','giro','data','palestra','workout','esercizio','tipo','serie_n','peso_scritto','peso_num','unita','rep_fatte','rir_reale','serie_previste','rep_previste','rir_previsto','recupero_previsto','regolazioni','nota']];
@@ -554,9 +573,19 @@ function renderScheda(){
    ${box('m-vol','Volume per gruppo',`<table class="cen"><thead><tr><th>Serie per giro</th><th>Inizio</th><th>Interm.</th><th>Obiett.</th></tr></thead><tbody>${scheda.gruppi.map(x=>`<tr><td>${esc(x)}</td>${[2,3,4].map(f=>`<td>${v(x,f)}</td>`).join('')}</tr>`).join('')}<tr class="ora"><td>Totale</td>${[2,3,4].map(f=>`<td>${v(null,f)}</td>`).join('')}</tr></tbody></table><p>Intermedia e obiettivo dipendono solo dalla Leg Extension e sono facoltative.</p>`,volume(ff)+' serie')}
    ${scheda.approfondimenti.map((a,i)=>box('m-a'+i,esc(a.titolo),ul(a.punti))).join('')}
    ${box('m-tec','Tecnica per esercizio',[...tec].map(([t,n])=>`<p><b>${esc(n)}.</b> ${esc(t)}</p>`).join(''))}
-   ${box('m-dub','Da chiarire',ul(scheda.daChiarire),scheda.daChiarire.length+' punti')}</section>`;
+   ${box('m-dub','Da chiarire',ul(scheda.daChiarire),scheda.daChiarire.length+' punti')}
+   ${box('m-imp','Impostazioni',vImpostazioni(),'timer e schermo')}</section>`;
 }
 
+function vImpostazioni(){
+  const riga=(k,puo,nome,si,no)=>`<label class="chk imp"><input type="checkbox" data-imp="${k}"${imp[k]&&puo?' checked':''}${puo?'':' disabled'}><span>${nome}<small>${puo?si:no}</small></span></label>`;
+  return `<p><b>Suoneria del timer</b><br>Tocca un nome per sceglierla e sentirla: prima il recupero minimo, poi la fine.</p>
+    <div class="seg" role="group" aria-label="Suoneria del timer">${Object.entries(SUONI).map(([k,s])=>`<button type="button" class="btn" data-a="suoneria" data-s="${k}" aria-pressed="${imp.suoneria===k}">${s.nome}</button>`).join('')}</div>
+    ${suono?'':`<div class="box mattino"><p>Il suono del timer è spento.</p><div class="acts">${btn('suonoSi','Riaccendi il suono','primary')}</div></div>`}
+    ${riga('vibra','vibrate' in navigator,'Vibrazione','Al recupero minimo e alla fine.','Questo telefono non permette all’app di vibrare.')}
+    ${riga('schermo','wakeLock' in navigator,'Schermo acceso per tutto l’allenamento','Dalla prima ✓ al salvataggio. Consuma più batteria. Se è spento, lo schermo resta acceso solo durante il recupero.','Questo telefono non lo permette.')}
+    <p class="reg">A schermo bloccato o con un’altra app aperta il suono può non partire.</p>`;
+}
 function aggiornaBozza(){
   if(bozza.v===4)return;
   if(bozza.v!==3)scheda.sedute.forEach(w=>{const p=bozza.per[w.id];if(p)w.esercizi.forEach(e=>{const u=p.extra?.[e.id]?.unita??e.unita;if(p.extra?.[e.id])delete p.extra[e.id].unita;
@@ -577,39 +606,64 @@ function toast(msg,fn,ms){
   undo=fn||null;$('toastMsg').textContent=msg;$('toastUndo').hidden=!fn;
   $('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),ms||6000);
 }
-function vaiA(id){sel=id;rifai=null;unApri=regApri=null;panEs={};confSalva=false;cardSt={};fb=null;aperti.delete('gin');if(sedScheda(id))bozza.sel=id;persisti();render();window.scrollTo(0,0)}
+function vaiA(id){sel=id;rifai=null;unApri=regApri=null;panEs={};confSalva=false;cardSt={};fb=null;aperti.delete('gin');aperti.delete('fine');if(sedScheda(id))bozza.sel=id;persisti();render();window.scrollTo(0,0)}
 
 /* ---------- recupero: prima il minimo, poi il massimo ---------- */
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+pad(s%60)};
-const vibra=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
-/* suono: programmato nell'orologio audio, così parte puntuale anche se la pagina rallenta. Un tono al minimo, tre alla fine. */
-let AC=null,note=[],veglia=null,suono=leggiLS(LU)!==0;
+const vibra=p=>{try{if(imp.vibra)navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+/* suono: programmato nell'orologio audio, così parte puntuale anche se la pagina rallenta. Un tono al minimo, più toni alla fine. */
+/* ogni suono: [frequenza, inizio, durata] in secondi. Niente file: li genera il telefono. */
+const SUONI={
+  classica:{nome:'Classica',onda:'triangle',picco:.9,min:[[880,0,.25]],fine:[[1047,0,.2],[1047,.28,.2],[1397,.56,.5]]},
+  squillo:{nome:'Squillo',onda:'triangle',picco:.9,min:[[1319,0,.2]],fine:[[2093,0,.12],[1568,.14,.12],[2093,.28,.12],[1568,.42,.12],[2093,.56,.4]]},
+  sveglia:{nome:'Sveglia',onda:'square',picco:.45,min:[[1568,0,.15]],fine:[[2093,0,.12],[2093,.18,.12],[2093,.36,.12],[2093,.72,.12],[2093,.9,.12],[2093,1.08,.12]]}};
+/* impostazioni di questo telefono: non entrano nel backup. Un valore mancante o sconosciuto torna a quello normale. */
+const imp=(x=>({suoneria:Object.hasOwn(SUONI,x?.suoneria)?x.suoneria:'classica',vibra:x?.vibra!==false,schermo:x?.schermo===true}))(leggiLS(LI));
+const salvaImp=()=>scriviLS(LI,imp);
+let AC=null,note=[],prove=[],giroProva=0,veglia=null,inVolo=false,suono=leggiLS(LU)!==0;
 function audio(){
   if(!suono)return null;
   try{if(!AC){const K=window.AudioContext||window.webkitAudioContext;if(!K)return null;try{if(navigator.audioSession)navigator.audioSession.type='transient'}catch(e){}AC=new K();AC.onstatechange=()=>{if(AC.state==='running')pianifica()}}
     if(AC.state!=='running')AC.resume().catch(()=>{})}catch(e){return null}
   return AC;
 }
-function tono(t,hz,dur){
-  const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=hz;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.015);g.gain.setValueAtTime(.9,t+dur-.05);g.gain.linearRampToValueAtTime(0,t+dur);
-  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.02);note.push(o);
+function suona(t,note,s,lista){
+  note.forEach(([hz,da,dur])=>{const o=AC.createOscillator(),g=AC.createGain(),q=t+da;o.type=s.onda;o.frequency.value=hz;
+    g.gain.setValueAtTime(0,q);g.gain.linearRampToValueAtTime(s.picco,q+.015);g.gain.setValueAtTime(s.picco,q+dur-.05);g.gain.linearRampToValueAtTime(0,q+dur);
+    o.connect(g).connect(AC.destination);o.start(q);o.stop(q+dur+.02);lista.push(o)});
 }
-const suonaFine=t=>[0,.28,.56].forEach((d,i)=>tono(t+d,i<2?1047:1397,i<2?.2:.5));
-const zitto=()=>{note.forEach(o=>{try{o.stop();o.disconnect()}catch(e){}});note=[]};
+const spegni=l=>l.forEach(o=>{try{o.stop();o.disconnect()}catch(e){}});
+const zitto=()=>{spegni(note);note=[]};
+/* prova dalle impostazioni: note a parte, così non tocca il recupero in corso */
+function provaSuono(){
+  const mio=++giroProva;spegni(prove);prove=[];if(!audio())return;
+  AC.resume().then(()=>{if(mio!==giroProva||!suono)return;const s=SUONI[imp.suoneria],t=AC.currentTime+.05;suona(t,s.min,s,prove);suona(t+1.1,s.fine,s,prove)}).catch(()=>{});
+}
 function pianifica(){
   zitto();if(!T||!suono||AC?.state!=='running')return;
   const o=Date.now(),a=(T.min-o)/1000,b=(T.max-o)/1000;
-  if(a>0&&T.max>T.min)tono(AC.currentTime+a,880,.25);
-  if(b>0)suonaFine(AC.currentTime+b);
+  const s=SUONI[imp.suoneria];
+  if(a>0&&T.max>T.min)suona(AC.currentTime+a,s.min,s,note);
+  if(b>0)suona(AC.currentTime+b,s.fine,s,note);
 }
 function iconaSuono(){const b=$('tSuono');b.innerHTML=suono?ICO.suono:ICO.muto;b.setAttribute('aria-pressed',String(suono));b.setAttribute('aria-label',suono?'Suono acceso: tocca per spegnerlo':'Suono spento: tocca per accenderlo')}
-/* schermo acceso durante il recupero, dove il telefono lo permette */
-async function sveglio(si){
-  try{if(!si){const v=veglia;veglia=null;await v?.release()}
-    else if(!veglia&&navigator.wakeLock&&document.visibilityState==='visible'){const v=await navigator.wakeLock.request('screen');if(!T)return v.release();veglia=v;v.addEventListener('release',()=>{if(veglia===v)veglia=null})}}catch(e){}
+/* schermo acceso durante il recupero e, se lo chiedi nelle impostazioni, per tutto l'allenamento: dalla prima ✓ al salvataggio.
+   Dopo 45 minuti senza toccare niente si lascia spegnere, così un workout dimenticato non scarica la batteria. */
+let tocco=0;
+const allenando=()=>{const o=Date.now();return Object.values(bozza.per).some(p=>!p.edit&&p.t1&&bozzaPiena(p)&&o-p.t1<108e5&&o-Math.max(p.t1,tocco)<27e5)};
+const vaSveglio=()=>!!T||(imp.schermo&&allenando());
+async function sveglio(){
+  try{
+    if(!vaSveglio()){const v=veglia;veglia=null;await v?.release();return}
+    if(veglia||inVolo||!navigator.wakeLock||document.visibilityState!=='visible')return;
+    let v;inVolo=true;try{v=await navigator.wakeLock.request('screen')}finally{inVolo=false}
+    if(!vaSveglio())return v.release();
+    veglia=v;v.addEventListener('release',()=>{if(veglia===v)veglia=null});
+  }catch(e){}
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&T){audio();pianifica();sveglio(true)}});
+setInterval(()=>{if(imp.schermo)sveglio()},6e4);
+document.addEventListener('pointerdown',()=>{tocco=Date.now();if(imp.schermo&&!veglia)sveglio()},true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(T){audio();pianifica()}sveglio()});
 document.addEventListener('click',()=>{if(T&&suono&&AC?.state!=='running')audio()},true);
 function aggTimer(){
   if(!T)return;const o=Date.now(),a=T.min-o,b=T.max-o;
@@ -619,15 +673,16 @@ function aggTimer(){
   if(f!==T.f){const era=T.f;T.f=f;$('timer').className='on f'+f;if(era!=null&&f)vibra(f===1?[200]:[300,150,300,150,300])}
   if(o-T.max>6e5)fermaTimer();
 }
-function accendi(){document.body.classList.add('timer');$('timer').className='on';clearInterval(tick);tick=setInterval(aggTimer,250);iconaSuono();audio();pianifica();sveglio(true);aggTimer()}
+function accendi(){document.body.classList.add('timer');$('timer').className='on';clearInterval(tick);tick=setInterval(aggTimer,250);iconaSuono();audio();pianifica();sveglio();aggTimer()}
 function avviaTimer(es){const o=Date.now();T={min:o+es.recuperoSec*1000,max:o+es.recuperoMax*1000,nome:es.nome,f:null};scriviLS(LT,T);accendi()}
-function fermaTimer(){T=null;zitto();sveglio(false);scriviLS(LT,null);clearInterval(tick);$('timer').className='';document.body.classList.remove('timer')}
+function fermaTimer(){T=null;zitto();sveglio();scriviLS(LT,null);clearInterval(tick);$('timer').className='';document.body.classList.remove('timer')}
 /* toast e fondo pagina seguono l'altezza vera della barra */
 new ResizeObserver(()=>{const h=$('timer').offsetHeight;if(h)document.body.style.setProperty('--th',h+'px')}).observe($('timer'));
 $('tStop').addEventListener('click',fermaTimer);
 $('tPiu').addEventListener('click',()=>{if(!T)return;const o=Date.now();if(T.max<o)T.min=T.max=o;else if(T.min<o)T.min=o;T.min+=15000;T.max=Math.max(T.max+15000,T.min);scriviLS(LT,T);pianifica();aggTimer()});
 $('tMeno').addEventListener('click',()=>{if(!T)return;const o=Date.now();if(T.max<=o)return;T.min=Math.max(o,T.min-15000);T.max=Math.max(o,T.max-15000);scriviLS(LT,T);pianifica();aggTimer()});
-$('tSuono').addEventListener('click',()=>{suono=!suono;scriviLS(LU,suono?null:0);iconaSuono();if(suono){audio();pianifica();toast('Suono acceso: un tono al recupero minimo, tre alla fine.',null,3500)}else{zitto();toast('Suono spento.',null,2000)}});
+function accendiSuono(si){suono=si;scriviLS(LU,suono?null:0);iconaSuono();if(suono){audio();pianifica()}else{zitto();spegni(prove);prove=[]}if(sel==='scheda')tieni()}
+$('tSuono').addEventListener('click',()=>{accendiSuono(!suono);toast(suono?'Suono acceso: un tono al recupero minimo, più toni alla fine.':'Suono spento.',null,suono?3500:2000)});
 
 /* ---------- salva la seduta: solo serie con ✓ o con le ripetizioni ---------- */
 async function salvaSeduta(){
@@ -644,7 +699,7 @@ async function salvaSeduta(){
     durataMin:old?old.durataMin??null:durata(p),salvatoIl:old?.salvatoIl||new Date().toISOString(),...(old?{correttoIl:new Date().toISOString()}:{})};
   persisti();salvo=chi;pulsanteSalva();
   try{await scriviSeduta(doc)}catch(e){toast('Non sono riuscito a salvare. I dati restano sul telefono: riprova tra poco.');return}finally{salvo=false;pulsanteSalva()}
-  const copia=p;delete bozza.per[chi];confSalva=false;cardSt={};rifai=null;panEs={};fermaTimer();
+  const copia=p;delete bozza.per[chi];confSalva=false;aperti.delete('fine');cardSt={};rifai=null;panEs={};fermaTimer();
   sel=torna(doc);sub='sedute';bozza.sel=sel;persisti();render();window.scrollTo(0,0);
   const chiuso=!old&&scheda.sedute.every(x=>fatta(x.id));
   toast(old?'Correzione salvata':chiuso?'Seduta salvata. Giro completo: passa al prossimo da «Ciclo».':'Seduta salvata',async()=>{
@@ -669,12 +724,15 @@ $('view').addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
   if(t.id==='dataSed'){perSed(sel).data=t.value||null;persisti();return}
   if(t.id==='faseNota'){if(confFase)confFase.nota=t.value;return}
-  if(d.fine){const f=perSed(sel).fine;f[d.fine]=t.value;persisti();if($('ginR')){$('ginR').textContent=riassGin(f);$('ginAv').hidden=!segnali(f)}if($('ginB'))$('ginB').hidden=!ginDaFare(f);return}
+  if(d.fine){const f=perSed(sel).fine;f[d.fine]=t.value;persisti();if($('ginR')){$('ginR').textContent=riassGin(f);$('ginAv').hidden=!segnali(f)}if($('ginB'))$('ginB').hidden=!ginDaFare(f);if($('fineR'))$('fineR').textContent=riassFine(f);return}
   const [card,es]=esDi(t);if(!es)return;
-  if(d.c){const r=righe(es)[+d.i];if(r){r[d.c]=t.value;if(d.c==='peso'){fissaUnita(es);aggProposte(card,es)}if(d.c==='rep'&&r.cop){delete r.cop;t.classList.remove('cop')}persisti()}}
+  if(d.c){const r=righe(es)[+d.i];if(r){r[d.c]=t.value;if(d.c==='peso'){togliSug(t,r);fissaUnita(es);aggProposte(card,es)}if(d.c==='rep'&&r.cop){delete r.cop;t.classList.remove('cop')}persisti()}}
   else if(d.x){if(d.x==='reg'){if(/[\r\n]/.test(t.value))t.value=t.value.replace(/[\r\n]+/g,' ');cresci(t)}const p=perSed(sel);(p.extra[es.id]||(p.extra[es.id]={}))[d.x]=t.value;persisti();
     if(d.x==='salto'){cardSt[es.id]='a';aggCard(card,es)}}
 });
+/* peso suggerito accettato con la ✓: resta in corsivo finché non tocchi il campo */
+const togliSug=(t,r)=>{if(r?.sug){delete r.sug;t.classList.remove('cop')}};
+$('view').addEventListener('focusin',e=>{const t=e.target;if(t.dataset.c!=='peso')return;const [,es]=esDi(t),r=es&&righe(es)[+t.dataset.i];if(r?.sug){togliSug(t,r);persisti()}});
 $('view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.x==='reg'){e.preventDefault();regApri=null;tieni()}});
 /* alcune tastiere non mandano il tasto Invio: l'a capo vale come conferma */
 $('view').addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'&&e.target.dataset.x==='reg'){e.preventDefault();regApri=null;tieni()}});
@@ -683,6 +741,7 @@ $('view').addEventListener('change',async e=>{
   if(t.id==='stGiro'){statGiro=t.value;return renderStorico()}
   if(t.id==='stPal'){statP=t.value;return renderStorico()}
   if(t.id==='stEs'||t.id==='stW'){if(t.id==='stW')statW=t.value;else{statEs=t.value;statW=[...vista(statP),...scheda.sedute].find(w=>w.esercizi.some(x=>kx(x)===statEs))?.id||'';$('stW').value=statW}$('stCarichi').innerHTML=vCarichi();return disegna()}
+  if(t.dataset.imp){imp[t.dataset.imp]=t.checked;salvaImp();if(t.dataset.imp==='vibra'&&t.checked)vibra([200]);return sveglio()}
   if(t.dataset.nuovo){const a={...cfg.abituati};if(t.checked)delete a[t.dataset.nuovo];else a[t.dataset.nuovo]=oggi();
     try{await scriviCfg({abituati:a})}catch(x){toast('Non sono riuscito a salvare.')}return tieni()}
   if(t.id==='impFile'&&t.files[0]){try{leggiBackup(await t.files[0].text())}catch(x){importo=null;toast('Questo file non è un backup di questa app.')}return renderStorico()}
@@ -702,12 +761,13 @@ $('view').addEventListener('click',async e=>{
     if(a==='apri'){if(chiusa(es))return apriSola(card);cardSt[es.id]='c';ricorda('');return aggCard(card,es)}
     if(a==='ok'){
       const r=l[+b.dataset.i],row=b.closest('.serie');if(!r)return;r.ok=!r.ok;
-      if(r.ok){const i=row.querySelector('[data-c=peso]');if(!S(r.peso)&&i.placeholder){r.peso=i.placeholder;i.value=i.placeholder}
+      if(r.ok){const i=row.querySelector('[data-c=peso]');if(!S(r.peso)&&i.placeholder){r.peso=i.value=i.placeholder;r.sug=1;i.classList.add('cop')}
         fissaUnita(es);if(r.cop){delete r.cop;row.querySelector('[data-c=rep]').classList.remove('cop')}
         if(!p.edit){p.t0=p.t0||Date.now();p.t1=Date.now();if(!T||Date.now()>=T.max)avviaTimer(es)}
         const n=num(r.peso),mx=maxPeso(storia(),kx(es),unitaRiga(r,{unita:x.unita}));
         if(es.massimo&&x.unita==='kg'&&n>es.massimo)toast('Attenzione: il massimo della macchina è '+it(es.massimo)+' kg.');
         else if(!isAvv(r)&&!p.edit&&mx!=null&&n>mx&&!x.rec){x.rec=1;toast('Record: '+es.nome,null,2500)}}
+      else if(r.sug){const i=row.querySelector('[data-c=peso]');r.peso=i.value='';delete r.sug;i.classList.remove('cop')} /* tolta la ✓, il suggerimento torna un suggerimento */
       row.classList.toggle('fatta',r.ok);b.setAttribute('aria-pressed',String(r.ok));
       persisti();aggProposte(card,es);aggCard(card,es);return;
     }
@@ -726,8 +786,8 @@ $('view').addEventListener('click',async e=>{
   const id=b.dataset.id,doc=sedute.find(x=>x.id===id);
   if(a==='gin'){const d=$('view').querySelector('[data-k=gin]');aperti.add('gin');d.open=true;return window.scrollBy(0,d.getBoundingClientRect().top-$('tabs').getBoundingClientRect().height-6)}
   if(a==='salva'){const c=conta();if(!c.fatte)return toast('Non salvo: nessuna serie con ✓ o con le ripetizioni.');
-    if(c.saltati.length||c.noRep||c.noRir||c.noPeso||c.soloPeso){confSalva=true;tieni();return mostraConferma()}return salvaSeduta()}
-  if(a==='salvaOk')return salvaSeduta();
+    if(c.saltati.length||c.noRep||c.noRir||c.noPeso||c.soloPeso||c.noCardio||c.vecchia){confSalva=true;tieni();return mostraConferma()}return salvaSeduta()}
+  if(a==='salvaOk'){if(b.dataset.d){perSed(sel).data=b.dataset.d;persisti()}return salvaSeduta()}
   if(a==='vai')return vaiA(b.dataset.w);
   if(a==='rifai'){rifai=sel;render();return window.scrollTo(0,0)}
   if(a==='pal'){const g=b.dataset.g,p=perSed(sel);if(g===palDi(sel))return;
@@ -735,8 +795,9 @@ $('view').addEventListener('click',async e=>{
     const piena=bozzaPiena(p);if(piena)p.pal=g;else delete p.pal;
     Object.entries(p.extra).forEach(([k,x])=>{if(!(p.ex[k]||[]).some(r=>S(r.peso)))delete x.unita});
     persisti();tieni();if(piena)toast(lab(sel)+' ora è a '+g+'. Quello che hai già scritto resta.',null,4000);return}
-  if(a==='salvaNo'){confSalva=false;return tieni()}
+  if(a==='salvaNo'){const c=conta();confSalva=false;tieni();if(c.noCardio&&!c.saltati.length)$('f-cardioMin')?.focus();return}
   if(a==='annullaEdit'){const d=perSed(sel).edit;delete bozza.per[sel];return vaiA(torna(d))}
+  if(a==='dopomattino'){rinvio={id:b.closest('[data-mid]').dataset.mid,fino:Date.now()+108e5};return tieni()}
   if(a==='nomattino'){scriviLS(LM,b.closest('[data-mid]').dataset.mid);return tieni()}
   if(a==='mattino'){const w=b.closest('[data-mid]'),s=sedute.find(x=>x.id===w.dataset.mid),v=k=>intero(w.querySelector('[data-m='+k+']').value),d=v('mD'),g=v('mS');
     if(d==null&&g==null)return toast('Scegli almeno un valore.');
@@ -750,8 +811,11 @@ $('view').addEventListener('click',async e=>{
     confDel=null;try{await cancellaSeduta(id)}catch(x){return toast('Non sono riuscito a eliminarla. Riprova tra poco.')}
     render();return toast('Seduta eliminata',async()=>{try{await scriviSeduta(doc)}catch(x){toast('Annullamento non riuscito.')}render()});
   }
+  if(a==='suoneria'){imp.suoneria=b.dataset.s;salvaImp();pianifica();provaSuono();return tieni()}
+  if(a==='suonoSi'){accendiSuono(true);return provaSuono()}
   if(a==='exShare')return condividi();
   if(a==='exJson')return scarica();
+  if(a==='bkOk')return alSicuro();
   if(a==='exCsv')return salvaFile('serie-'+oggi()+'.csv',csvTesto());
   if(a==='exMd')return sedute.length?salvaFile('storico-allenamenti-'+oggi()+'.md','# Storico allenamenti\n\n'+recenti().map(blocco).join('\n')):toast('Non ci sono ancora sedute salvate da esportare.');
   if(a==='impNo'){importo=null;return renderStorico()}
@@ -800,7 +864,7 @@ function primoAvvio(t){
   if(j?.formato!=='registro-allenamenti'||!Array.isArray(j.sedute))return benvenuto('Questo file non è un backup di questa app.');
   if(!schedaOk(j.scheda))return benvenuto('In questo file la scheda manca o è incompleta: non carico niente.');
   const ids=new Set(sedute.map(s=>s.id)),l=[...sedute,...j.sedute.filter(s=>s&&S(s.id)&&Array.isArray(s.esercizi)&&!ids.has(s.id))],c=ids.size?cfg:normCfg(j.cfg||{});
-  try{scriviForte(LST,j.storico||{sedute:[]});scriviForte(LS,{sedute:l,cfg:c});scriviForte(LSC,j.scheda);if(!leggiLS(LB)&&j.bozza?.per)scriviLS(LB,j.bozza)}
+  try{scriviForte(LST,j.storico||{sedute:[]});scriviForte(LS,{sedute:l,cfg:c});scriviForte(LSC,j.scheda);if(!leggiLS(LB)&&j.bozza?.per)scriviLS(LB,j.bozza);if(!ids.size&&!leggiLS(LC)&&!isNaN(Date.parse(j.esportatoIl)))scriviLS(LC,{quando:j.esportatoIl})}
   catch(e){return benvenuto('Il telefono non mi lascia salvare i dati: controlla lo spazio libero e che non sia una scheda privata.')}
   carica();toast('Dati caricati: '+pl(l.length,'seduta dell’app','sedute dell’app')+' e '+(storico.sedute||[]).length+' in archivio.');
 }
