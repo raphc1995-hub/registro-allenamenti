@@ -160,6 +160,11 @@ textarea{min-height:90px;resize:vertical}
 /* versione del 22/12/2026 */
 #panCiclo p{margin:0 0 4px;font-size:14px;line-height:1.35}#panCiclo .inl{margin-bottom:4px}
 #panCiclo input{background:var(--onBand);color:var(--band);border-color:var(--onBand)}
+/* si deve capire che si tocca: fondo appena staccato, bordo e freccia */
+#panCiclo summary{justify-content:space-between;gap:10px;margin:6px 0;padding:0 12px;border:1px solid color-mix(in srgb,var(--onBand) 45%,transparent);border-radius:10px;background:light-dark(#ffffff40,#00000033);list-style:none}
+#panCiclo summary::-webkit-details-marker{display:none}
+#panCiclo summary::after{content:"";flex:none;width:8px;height:8px;margin:0 4px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+#panCiclo details[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
 .hb{display:flex;flex:none;gap:6px}.cic{min-height:40px;padding:4px 7px}.cic[aria-pressed=true]{background:var(--onBand);color:var(--band)}
 .inl{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin:0 0 8px}.inl input,.inl select{width:auto}
 .tab{min-height:44px;padding-inline:0!important;flex-direction:column!important;gap:0!important}.tab small{font-size:13px!important;padding:0 2px}
