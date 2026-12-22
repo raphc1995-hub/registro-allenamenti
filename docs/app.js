@@ -18,7 +18,7 @@ const kx=e=>e.chiave||('n:'+S(e.nome).toLowerCase());
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
 
 /* nome della versione: elenco e descrizioni in VERSIONI.md */
-const VERSIONE='5 · Prossimo esercizio';
+const VERSIONE='6 · Nota che torna';
 const LS='allenamenti-v1',LB='allenamenti-bozza-v1',LT='allenamenti-timer-v1',LK='allenamenti-backup-v1',LM='allenamenti-mattino-v1',LU='allenamenti-suono-v1',LP='allenamenti-palestra-v1',LSC='allenamenti-scheda-v1',LST='allenamenti-storico-v1',LX='allenamenti-da-copiare-v1',LC='allenamenti-copia-v1',LI='allenamenti-impostazioni-v1';
 const CFG0={giro:'1',inizio:null,mesociclo:1,inizioBlocco:null,fase:2,fasi:[],abituati:{}};
 const normCfg=x=>({...CFG0,...x,giro:String(x?.giro??'1'),mesociclo:+x?.mesociclo||1,fase:[2,3,4].includes(+x?.fase)?+x.fase:2,fasi:Array.isArray(x?.fasi)?x.fasi:[],abituati:x?.abituati||{}});
@@ -185,6 +185,8 @@ function ultima(H,sid,key){
   const cerca=f=>{for(const h of H){if(!f(h))continue;const e=h.esercizi.find(x=>kx(x)===key&&conDati(x));if(e)return{h,e}}return null};
   return cerca(h=>h.src==='db'&&h.seduta===sid)||cerca(h=>h.src==='st'&&h.seduta===sid)||cerca(()=>true);
 }
+/* nota scritta l'ultima volta per questo esercizio, anche se quel giorno l'hai saltato */
+function notaPrima(H,key){for(const h of H){if(h.src!=='db')continue;const e=h.esercizi.find(x=>kx(x)===key&&(conDati(x)||S(x.nota)));if(e)return S(e.nota)?{d:h.data,t:S(e.nota)}:null}return null}
 function maxPeso(H,key,u){
   let m=null;H.forEach(h=>h.esercizi.forEach(e=>{if(kx(e)===key)allen(e).forEach(x=>{const n=num(x.peso);if(n!=null&&unitaRiga(x,e)===u&&(m==null||n>m))m=n})}));return m;
 }
@@ -259,7 +261,7 @@ function riassEs(es){
 }
 function cardEs(es,s,H){
   const p=perSed(sel),x=p.extra[es.id]||{},rows=righe(es),key=kx(es),u=ultima(H,s.id,key),un=unitaDi(es,H);
-  const c=consiglio(es,s,H),reg=regDi(es,H),us=u?allen(u.e):[],prop=proposte(rows,u,un);let n=0,a=0;
+  const np=notaPrima(H,key),c=consiglio(es,s,H),reg=regDi(es,H),us=u?allen(u.e):[],prop=proposte(rows,u,un);let n=0,a=0;
   const rr=rows.map((r,i)=>{const av=isAvv(r),k=av?-1:n++,nome=av?'avvicinamento '+(++a):'serie '+(k+1);
     const ph=prop[i];
     const f=(col,l,m)=>`<input id="i-${esc(es.id)}-${i}-${col}" data-i="${i}" data-c="${col}" inputmode="${m}" autocomplete="off"${(col==='rep'&&r.cop)||(col==='peso'&&r.sug)?' class="cop"':''} aria-label="${esc(es.nome)}, ${nome}, ${l}" ${col==='peso'?`placeholder="${esc(ph)}"`:''} value="${esc(r[col])}">`;
@@ -273,6 +275,7 @@ function cardEs(es,s,H){
     ${regApri===es.id?`<div class="regm"><label for="x-${esc(es.id)}-reg">Regolazioni macchina</label><div><textarea id="x-${esc(es.id)}-reg" data-x="reg" rows="1" placeholder="es. sedile 3" autocomplete="off" enterkeyhint="done">${esc(reg.t)}</textarea>${btn('regOk','Fatto','primary')}</div>${es.regolazioni?`<p class="reg">Nella scheda: ${esc(es.regolazioni)}</p>`:''}</div>`
      :`<button type="button" class="regb" data-a="reg"><span>${reg.t?esc(reg.t)+(reg.da?' ('+esc(lab(reg.da))+')':'')+(reg.mia&&es.regolazioni&&reg.t!==es.regolazioni?` <small>scheda: ${esc(es.regolazioni)}</small>`:''):'Aggiungi regolazioni'}</span>${ICO.matita}</button>`}
     <div class="ultr"><p class="ult">${u?`<b>${esc(dataBreve(u.h.data))}${u.h.seduta!==s.id?' ('+esc(lab(u.h.seduta))+')':''}${u.h.deload?', deload':''}${u.h.src==='st'?', vecchio programma':''}</b> ${esc(compatta(u.e))}`:'Nessun dato precedente'}</p>${c?btn('hint',c.s,'hbtn','aria-label="Suggerimento sul carico"'):''}</div>
+    ${np?`<p class="notap"><b>Nota del ${esc(dataBreve(np.d))}:</b> ${esc(np.t)}</p>`:''}
     <div class="serie head"><span></span><button type="button" class="unb" data-a="unita" aria-expanded="${unApri===es.id}" aria-label="Unità del peso: ${UN[un]}. Tocca per cambiarla">${unApri===es.id?ICO.aperto:ICO.chiuso}${ETI[un]}</button><span>Rip.</span><span>RIR</span><span>Fatta</span></div>
     ${unApri===es.id?`<div class="uns" role="group" aria-label="Unità del peso">${Object.keys(ETI).map(k=>`<button type="button" class="btn" data-a="unSet" data-u="${k}" aria-pressed="${k===un}">${ETI[k]}<small>${{kg:'totali',lato:'per lato',manubrio:'a manubrio'}[k]}</small></button>`).join('')}</div>`:''}
     ${rr}
