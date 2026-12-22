@@ -7,6 +7,7 @@ Non deve MAI contenere la scheda vera, pesi, sedute, dati sulla salute, nomi di 
 Se l'utente allega un file `registro-allenamenti-*.json` (il suo backup) si legge e si modifica fuori dal deposito, e non si aggiunge mai a git.
 
 ## Cosa c'è
+- Indirizzo: https://raphc1995-hub.github.io/registro-allenamenti/
 - `docs/` è il sito (GitHub Pages, ramo `main`, cartella `/docs`): quello che arriva su `main` arriva sul telefono.
   - `index.html`: pagina e stili. `app.js`: tutta la logica, JavaScript semplice, nessuna compilazione e nessuna libreria.
   - `sw.js`: copia dei file per usare l'app senza rete. **Un file nuovo in `docs/` va aggiunto all'elenco `FILE`.** Non serve cambiare un numero di versione: l'app si accorge da sola dei file diversi e mostra «Aggiorna».
