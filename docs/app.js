@@ -17,6 +17,8 @@ const S=v=>String(v??'').trim();
 const kx=e=>e.chiave||('n:'+S(e.nome).toLowerCase());
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
 
+/* nome della versione: elenco e descrizioni in VERSIONI.md */
+const VERSIONE='5 · Prossimo esercizio';
 const LS='allenamenti-v1',LB='allenamenti-bozza-v1',LT='allenamenti-timer-v1',LK='allenamenti-backup-v1',LM='allenamenti-mattino-v1',LU='allenamenti-suono-v1',LP='allenamenti-palestra-v1',LSC='allenamenti-scheda-v1',LST='allenamenti-storico-v1',LX='allenamenti-da-copiare-v1',LC='allenamenti-copia-v1',LI='allenamenti-impostazioni-v1';
 const CFG0={giro:'1',inizio:null,mesociclo:1,inizioBlocco:null,fase:2,fasi:[],abituati:{}};
 const normCfg=x=>({...CFG0,...x,giro:String(x?.giro??'1'),mesociclo:+x?.mesociclo||1,fase:[2,3,4].includes(+x?.fase)?+x.fase:2,fasi:Array.isArray(x?.fasi)?x.fasi:[],abituati:x?.abituati||{}});
@@ -274,6 +276,7 @@ function cardEs(es,s,H){
     <div class="serie head"><span></span><button type="button" class="unb" data-a="unita" aria-expanded="${unApri===es.id}" aria-label="Unità del peso: ${UN[un]}. Tocca per cambiarla">${unApri===es.id?ICO.aperto:ICO.chiuso}${ETI[un]}</button><span>Rip.</span><span>RIR</span><span>Fatta</span></div>
     ${unApri===es.id?`<div class="uns" role="group" aria-label="Unità del peso">${Object.keys(ETI).map(k=>`<button type="button" class="btn" data-a="unSet" data-u="${k}" aria-pressed="${k===un}">${ETI[k]}<small>${{kg:'totali',lato:'per lato',manubrio:'a manubrio'}[k]}</small></button>`).join('')}</div>`:''}
     ${rr}
+    <button type="button" class="btn primary pross" data-a="pross" hidden></button>
     ${btn('rec','Timer recupero <span>'+esc(es.recupero)+'</span>','rec')}
     <div class="pans" role="group" aria-label="${esc(es.nome)}, altre sezioni">${[['alt','Altro'+(S(x.salto)||S(x.nota)?' •':'')],['tec','Tecnica'],['pes','Pesi precedenti']].map(([v,n])=>`<button type="button" class="btn" data-a="pan" data-p="${v}" aria-expanded="${pan===v}">${n}</button>`).join('')}</div>
     ${pan==='alt'?`<div class="pan">${us.length?`<div class="due">${btn('copia','Copia pesi')}${btn('copiaRip','Copia ripetizioni')}</div>`:''}
@@ -285,6 +288,8 @@ function cardEs(es,s,H){
 }
 /* il campo regolazioni cresce con il testo */
 function cresci(t){t.style.height='auto';if(t.scrollHeight)t.style.height=t.scrollHeight+t.offsetHeight-t.clientHeight+'px'}
+/* il primo esercizio ancora da fare dopo questo, poi si riparte dall'inizio */
+function prossimoEs(es){const l=sedScheda(sel).esercizi,i=l.findIndex(x=>x.id===es.id);return [...l.slice(i+1),...l.slice(0,i)].find(e=>!completa(e)&&!S(perSed(sel).extra[e.id]?.salto))}
 function aggCard(card,es){
   const l=righe(es).filter(r=>!isAvv(r)),ok=l.filter(r=>r.ok).length,salto=S(perSed(sel).extra[es.id]?.salto),ch=chiusa(es);
   card.classList.toggle('compl',ok===l.length&&!salto);card.classList.toggle('chiusa',ch);
@@ -292,6 +297,7 @@ function aggCard(card,es){
   card.querySelector('.exh').setAttribute('aria-expanded',String(!ch));
   card.querySelector('.stt').textContent=salto?'saltato':ok===l.length?'✓ fatto':ok+'/'+l.length;
   if(ch)card.querySelector('.riass').textContent=riassEs(es);
+  const b=card.querySelector('.pross'),n=(ok===l.length||salto)&&!perSed(sel).edit?prossimoEs(es):null;b.hidden=!n;b.textContent=n?'Prossimo: '+n.nome:'';
 }
 /* l'esercizio aperto resta nella bozza: non conta come dato e non entra nella seduta */
 const ricorda=id=>{const p=perSed(sel);if(p.ap!==id){p.ap=id;persisti()}};
@@ -584,7 +590,8 @@ function vImpostazioni(){
     ${suono?'':`<div class="box mattino"><p>Il suono del timer è spento.</p><div class="acts">${btn('suonoSi','Riaccendi il suono','primary')}</div></div>`}
     ${riga('vibra','vibrate' in navigator,'Vibrazione','Al recupero minimo e alla fine.','Questo telefono non permette all’app di vibrare.')}
     ${riga('schermo','wakeLock' in navigator,'Schermo acceso per tutto l’allenamento','Dalla prima ✓ al salvataggio. Consuma più batteria. Se è spento, lo schermo resta acceso solo durante il recupero.','Questo telefono non lo permette.')}
-    <p class="reg">A schermo bloccato o con un’altra app aperta il suono può non partire.</p>`;
+    <p class="reg">A schermo bloccato o con un’altra app aperta il suono può non partire.</p>
+    <p class="reg"><b>Versione dell’app: ${esc(VERSIONE)}</b></p>`;
 }
 function aggiornaBozza(){
   if(bozza.v===4)return;
@@ -759,6 +766,7 @@ $('view').addEventListener('click',async e=>{
     if(a==='regOk'){regApri=null;return tieni()}
     if(a==='pan'){const v=b.dataset.p;panEs[es.id]=panEs[es.id]===v?null:v;return tieni()}
     if(a==='apri'){if(chiusa(es))return apriSola(card);cardSt[es.id]='c';ricorda('');return aggCard(card,es)}
+    if(a==='pross'){const n=prossimoEs(es),k=n&&[...document.querySelectorAll('#view [data-es]')].find(x=>x.dataset.es===n.id);if(k)apriSola(k);return}
     if(a==='ok'){
       const r=l[+b.dataset.i],row=b.closest('.serie');if(!r)return;r.ok=!r.ok;
       if(r.ok){const i=row.querySelector('[data-c=peso]');if(!S(r.peso)&&i.placeholder){r.peso=i.value=i.placeholder;r.sug=1;i.classList.add('cop')}
