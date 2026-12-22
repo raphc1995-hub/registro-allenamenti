@@ -1,0 +1,15 @@
+# Versioni
+
+Il nome della versione in uso si legge nell'app: Scheda → Impostazioni, in fondo.
+Ogni versione è un salvataggio separato: una singola novità si può togliere senza perdere le altre.
+Togliere una novità non tocca i dati sul telefono.
+
+| Versione | Cosa cambia |
+|---|---|
+| **7 · Volume** | Impostazioni: volume della suoneria Basso o Normale. |
+| **6 · Nota che torna** | La nota scritta l'ultima volta per un esercizio si rivede dentro l'esercizio. Se non c'è, non compare niente. |
+| **5 · Prossimo esercizio** | Finito un esercizio compare un tasto che apre il prossimo ancora da fare. |
+| **4 · Correzioni e Impostazioni** | Data giusta al salvataggio, peso suggerito riconoscibile, promemoria del backup più chiaro, domande dimenticate che tornano. «Fine seduta» si chiude. Impostazioni: suoneria, vibrazione, schermo acceso. |
+| **3 · Tasto del giro** | «Correggi il giro a mano» ha l'aspetto di un tasto. |
+| **2 · B viola** | Il Workout B è viola: il verde vuol dire solo «fatto». |
+| **1 · Prima versione** | L'app autonoma, senza server. |

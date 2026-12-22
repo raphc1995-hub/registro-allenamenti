@@ -11,6 +11,7 @@ Se l'utente allega un file `registro-allenamenti-*.json` (il suo backup) si legg
 - `docs/` è il sito (GitHub Pages, ramo `main`, cartella `/docs`): quello che arriva su `main` arriva sul telefono.
   - `index.html`: pagina e stili. `app.js`: tutta la logica, JavaScript semplice, nessuna compilazione e nessuna libreria.
   - `sw.js`: copia dei file per usare l'app senza rete. **Un file nuovo in `docs/` va aggiunto all'elenco `FILE`.** Non serve cambiare un numero di versione: l'app si accorge da sola dei file diversi e mostra «Aggiorna».
+- `VERSIONI.md`: nome e descrizione di ogni versione. **Ogni novità è un commit separato**, con una riga lì e la costante `VERSIONE` in `app.js` aggiornata, così si può togliere da sola.
 - `prove/dati-finti.json`: backup inventato, da caricare al primo avvio per provare. `prove/controlla.js`: controlli automatici.
 
 ## Dove stanno i dati
