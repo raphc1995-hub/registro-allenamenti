@@ -1,0 +1,1310 @@
+{
+ "formato": "registro-allenamenti",
+ "versione": 2,
+ "esportatoIl": "2026-01-31T10:00:00.000Z",
+ "cfg": {
+  "giro": "1",
+  "inizio": null,
+  "mesociclo": 1,
+  "inizioBlocco": "2026-02-01",
+  "fase": 2,
+  "fasi": [],
+  "abituati": {}
+ },
+ "sedute": [],
+ "bozza": null,
+ "scheda": {
+  "nome": "Scheda finta per le prove",
+  "versione": "prova 1",
+  "rirProgressione": [
+   {
+    "giro": "1",
+    "multi": "2–3",
+    "rdl": "2–3",
+    "iso": "1–2",
+    "legext": "3"
+   },
+   {
+    "giro": "2",
+    "multi": "2–3",
+    "rdl": "2–3",
+    "iso": "1–2",
+    "legext": "3"
+   },
+   {
+    "giro": "3",
+    "multi": "2–3",
+    "rdl": "2–3",
+    "iso": "1–2",
+    "legext": "3"
+   },
+   {
+    "giro": "4",
+    "multi": "2–3",
+    "rdl": "2–3",
+    "iso": "1–2",
+    "legext": "3"
+   },
+   {
+    "giro": "5",
+    "multi": "2–3",
+    "rdl": "2–3",
+    "iso": "1–2",
+    "legext": "3"
+   },
+   {
+    "giro": "6",
+    "multi": "2–3",
+    "rdl": "2–3",
+    "iso": "1–2",
+    "legext": "3"
+   },
+   {
+    "giro": "Deload",
+    "multi": "2–3",
+    "rdl": "2–3",
+    "iso": "1–2",
+    "legext": "3"
+   }
+  ],
+  "rirNota": "Nota di prova.",
+  "rirNuovi": "2–3",
+  "avvertenze": [
+   "Avvertenza di prova."
+  ],
+  "gruppi": [
+   "Dorso",
+   "Petto",
+   "Quadricipiti",
+   "Femorali / hip hinge",
+   "Deltoidi anteriori",
+   "Deltoidi laterali",
+   "Deltoidi posteriori",
+   "Bicipiti",
+   "Tricipiti",
+   "Polpacci",
+   "Addome"
+  ],
+  "approfondimenti": [
+   {
+    "titolo": "Approfondimento di prova",
+    "punti": [
+     "Punto di prova."
+    ]
+   }
+  ],
+  "daChiarire": [
+   "Punto da chiarire di prova."
+  ],
+  "sedute": [
+   {
+    "id": "S1",
+    "nome": "Prova A",
+    "titolo": "Titolo di prova",
+    "colore": "blu",
+    "etichetta": "Workout A",
+    "cardio": "10 min",
+    "esercizi": [
+     {
+      "id": "S1-1",
+      "chiave": "esercizio-1",
+      "nome": "Esercizio 1",
+      "regolazioni": "",
+      "serie": 2,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "legext",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Quadricipiti",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S1-2",
+      "chiave": "esercizio-2",
+      "nome": "Esercizio 2",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "multi",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Petto",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S1-3",
+      "chiave": "esercizio-3",
+      "nome": "Esercizio 3",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "multi",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Dorso",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S1-4",
+      "chiave": "esercizio-4",
+      "nome": "Esercizio 4",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "rdl",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Femorali / hip hinge",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S1-5",
+      "chiave": "esercizio-5",
+      "nome": "Esercizio 5",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "iso",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Femorali / hip hinge",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S1-6",
+      "chiave": "esercizio-6",
+      "nome": "Esercizio 6",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "iso",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Deltoidi laterali",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S1-7",
+      "chiave": "esercizio-7",
+      "nome": "Esercizio 7",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "iso",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Tricipiti",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     }
+    ]
+   },
+   {
+    "id": "S2",
+    "nome": "Prova B",
+    "titolo": "Titolo di prova",
+    "colore": "verde",
+    "etichetta": "Workout B",
+    "cardio": "10 min",
+    "esercizi": [
+     {
+      "id": "S2-1",
+      "chiave": "esercizio-2",
+      "nome": "Esercizio 2",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "multi",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Petto",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S2-2",
+      "chiave": "esercizio-8",
+      "nome": "Esercizio 8",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "multi",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Dorso",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S2-3",
+      "chiave": "esercizio-9",
+      "nome": "Esercizio 9",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "multi",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Deltoidi anteriori",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S2-4",
+      "chiave": "esercizio-10",
+      "nome": "Esercizio 10",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "iso",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Bicipiti",
+      "unita": "kg",
+      "nuovo": true,
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S2-5",
+      "chiave": "esercizio-7",
+      "nome": "Esercizio 7",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "iso",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Tricipiti",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S2-6",
+      "chiave": "esercizio-11",
+      "nome": "Esercizio 11",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "iso",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Addome",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S2-7",
+      "chiave": "esercizio-12",
+      "nome": "Esercizio 12",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "iso",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Polpacci",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     }
+    ]
+   },
+   {
+    "id": "S3",
+    "nome": "Prova C",
+    "titolo": "Titolo di prova",
+    "colore": "giallo",
+    "etichetta": "Workout C",
+    "cardio": "10 min",
+    "esercizi": [
+     {
+      "id": "S3-1",
+      "chiave": "esercizio-4",
+      "nome": "Esercizio 4",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "rdl",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Femorali / hip hinge",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S3-2",
+      "chiave": "esercizio-8",
+      "nome": "Esercizio 8",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "multi",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Dorso",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S3-3",
+      "chiave": "esercizio-13",
+      "nome": "Esercizio 13",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "multi",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Petto",
+      "unita": "kg",
+      "nuovo": true,
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S3-4",
+      "chiave": "esercizio-1",
+      "nome": "Esercizio 1",
+      "regolazioni": "",
+      "serie": 2,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "legext",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Quadricipiti",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S3-5",
+      "chiave": "esercizio-5",
+      "nome": "Esercizio 5",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "iso",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Femorali / hip hinge",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S3-6",
+      "chiave": "esercizio-6",
+      "nome": "Esercizio 6",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "iso",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Deltoidi laterali",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S3-7",
+      "chiave": "esercizio-14",
+      "nome": "Esercizio 14",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "iso",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Bicipiti",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     }
+    ]
+   },
+   {
+    "id": "S4",
+    "nome": "Prova D",
+    "titolo": "Titolo di prova",
+    "colore": "rosso",
+    "etichetta": "Workout D",
+    "cardio": "10 min",
+    "esercizi": [
+     {
+      "id": "S4-1",
+      "chiave": "esercizio-3",
+      "nome": "Esercizio 3",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "multi",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Dorso",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S4-2",
+      "chiave": "esercizio-8",
+      "nome": "Esercizio 8",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "multi",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Dorso",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S4-3",
+      "chiave": "esercizio-2",
+      "nome": "Esercizio 2",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "multi",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Petto",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S4-4",
+      "chiave": "esercizio-15",
+      "nome": "Esercizio 15",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "iso",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Deltoidi posteriori",
+      "unita": "kg",
+      "nuovo": true,
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S4-5",
+      "chiave": "esercizio-6",
+      "nome": "Esercizio 6",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "iso",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Deltoidi laterali",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S4-6",
+      "chiave": "esercizio-14",
+      "nome": "Esercizio 14",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "iso",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Bicipiti",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     },
+     {
+      "id": "S4-7",
+      "chiave": "esercizio-16",
+      "nome": "Esercizio 16",
+      "regolazioni": "",
+      "serie": 3,
+      "rep": "8–12",
+      "rirTarget": "2–3",
+      "recupero": "60–90 s",
+      "recuperoSec": 60,
+      "recuperoMax": 90,
+      "categoria": "iso",
+      "tecnica": "Testo di prova per la tecnica.",
+      "gruppo": "Tricipiti",
+      "unita": "kg",
+      "avvicinamento": "1 serie leggera"
+     }
+    ]
+   }
+  ],
+  "palestre": {
+   "Palestra Uno": {},
+   "Palestra Due": {
+    "S1-2": {
+     "regolazioni": "sedile 3",
+     "unita": "lato"
+    }
+   }
+  }
+ },
+ "storico": {
+  "sedute": [
+   {
+    "data": "2026-01-10",
+    "seduta": "S1",
+    "palestra": "Palestra Uno",
+    "deload": false,
+    "esercizi": [
+     {
+      "chiave": "esercizio-1",
+      "nome": "Esercizio 1",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "20",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "20",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "20",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-2",
+      "nome": "Esercizio 2",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "25",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "25",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "25",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-3",
+      "nome": "Esercizio 3",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "30",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "30",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "30",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-4",
+      "nome": "Esercizio 4",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "35",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "35",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "35",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-5",
+      "nome": "Esercizio 5",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "40",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "40",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "40",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-6",
+      "nome": "Esercizio 6",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "45",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "45",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "45",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-7",
+      "nome": "Esercizio 7",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "50",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "50",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "50",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     }
+    ]
+   },
+   {
+    "data": "2026-01-12",
+    "seduta": "S2",
+    "palestra": "Palestra Uno",
+    "deload": false,
+    "esercizi": [
+     {
+      "chiave": "esercizio-2",
+      "nome": "Esercizio 2",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "20",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "20",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "20",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-8",
+      "nome": "Esercizio 8",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "25",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "25",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "25",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-9",
+      "nome": "Esercizio 9",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "30",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "30",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "30",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-10",
+      "nome": "Esercizio 10",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "35",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "35",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "35",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-7",
+      "nome": "Esercizio 7",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "40",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "40",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "40",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-11",
+      "nome": "Esercizio 11",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "45",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "45",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "45",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-12",
+      "nome": "Esercizio 12",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "50",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "50",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "50",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     }
+    ]
+   },
+   {
+    "data": "2026-01-20",
+    "seduta": "S1",
+    "palestra": "Palestra Due",
+    "deload": false,
+    "esercizi": [
+     {
+      "chiave": "esercizio-1",
+      "nome": "Esercizio 1",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "21",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "21",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "21",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-2",
+      "nome": "Esercizio 2",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "26",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "26",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "26",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-3",
+      "nome": "Esercizio 3",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "31",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "31",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "31",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-4",
+      "nome": "Esercizio 4",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "36",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "36",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "36",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-5",
+      "nome": "Esercizio 5",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "41",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "41",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "41",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-6",
+      "nome": "Esercizio 6",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "46",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "46",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "46",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-7",
+      "nome": "Esercizio 7",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "51",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "51",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "51",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     }
+    ]
+   },
+   {
+    "data": "2026-01-22",
+    "seduta": "S3",
+    "palestra": "Palestra Uno",
+    "deload": false,
+    "esercizi": [
+     {
+      "chiave": "esercizio-4",
+      "nome": "Esercizio 4",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "22",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "22",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "22",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-8",
+      "nome": "Esercizio 8",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "27",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "27",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "27",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-13",
+      "nome": "Esercizio 13",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "32",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "32",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "32",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-1",
+      "nome": "Esercizio 1",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "37",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "37",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "37",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-5",
+      "nome": "Esercizio 5",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "42",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "42",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "42",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-6",
+      "nome": "Esercizio 6",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "47",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "47",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "47",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     },
+     {
+      "chiave": "esercizio-14",
+      "nome": "Esercizio 14",
+      "regolazioni": "",
+      "serie": [
+       {
+        "peso": "52",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "52",
+        "rep": "10",
+        "rir": "2"
+       },
+       {
+        "peso": "52",
+        "rep": "10",
+        "rir": "2"
+       }
+      ],
+      "nota": null
+     }
+    ]
+   }
+  ]
+ }
+}

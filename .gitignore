@@ -1,0 +1,6 @@
+# backup con dati personali: mai in questo deposito
+registro-allenamenti-*
+serie-*.csv
+storico-allenamenti-*
+personale/
+.DS_Store
