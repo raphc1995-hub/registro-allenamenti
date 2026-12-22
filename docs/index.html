@@ -24,7 +24,7 @@
 --warn:light-dark(#b4281d,#ff8a7a);--warnBg:light-dark(#fdeceb,#2d1512);--ok:light-dark(#1f7a45,#5fd392);
 --okBg:light-dark(#e3f4ea,#12261b);
 --blu:light-dark(#2c5d8a,#5b93c4);--bluT:light-dark(#e8f0f8,#14222f);
---verde:light-dark(#2f7550,#58b585);--verdeT:light-dark(#e6f3ec,#12261b);
+--viola:light-dark(#6f4aa8,#ab8fe0);--violaT:light-dark(#f1ebfa,#201833);
 --giallo:light-dark(#8a6508,#d1a63b);--gialloT:light-dark(#faf1d8,#2a2210);
 --rosso:light-dark(#a3382f,#d9786f);--rossoT:light-dark(#fbe9e7,#2d1714);
 --onC:light-dark(#ffffff,#10100f)}
@@ -75,7 +75,7 @@ textarea{min-height:90px;resize:vertical}
 .tab b{font-family:"Space Grotesk",sans-serif;font-size:20px;line-height:1.1}
 .tab .tsub{display:none;font-size:13px;overflow-wrap:anywhere}
 .tab[aria-selected=true]{background:var(--c);color:var(--onC)}
-.c-blu{--c:var(--blu);--t:var(--bluT)}.c-verde{--c:var(--verde);--t:var(--verdeT)}
+.c-blu{--c:var(--blu);--t:var(--bluT)}/* "verde" nella scheda si mostra viola: il verde vuol dire solo «fatto» */.c-verde,.c-viola{--c:var(--viola);--t:var(--violaT)}
 .c-giallo{--c:var(--giallo);--t:var(--gialloT)}.c-rosso{--c:var(--rosso);--t:var(--rossoT)}
 .tab.storico{--c:var(--soft);--t:var(--bg)}
 @media(min-width:560px){.tab{flex-direction:row;flex-wrap:wrap;gap:0 6px;padding:4px 8px}.tab small{font-size:15px;font-weight:600}.tab .tsub{display:block;flex-basis:100%;font-weight:500}.tab b{font-size:20px}}
