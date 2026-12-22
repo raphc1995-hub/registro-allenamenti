@@ -18,7 +18,7 @@ const kx=e=>e.chiave||('n:'+S(e.nome).toLowerCase());
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
 
 /* nome della versione: elenco e descrizioni in VERSIONI.md */
-const VERSIONE='6 · Nota che torna';
+const VERSIONE='7 · Volume';
 const LS='allenamenti-v1',LB='allenamenti-bozza-v1',LT='allenamenti-timer-v1',LK='allenamenti-backup-v1',LM='allenamenti-mattino-v1',LU='allenamenti-suono-v1',LP='allenamenti-palestra-v1',LSC='allenamenti-scheda-v1',LST='allenamenti-storico-v1',LX='allenamenti-da-copiare-v1',LC='allenamenti-copia-v1',LI='allenamenti-impostazioni-v1';
 const CFG0={giro:'1',inizio:null,mesociclo:1,inizioBlocco:null,fase:2,fasi:[],abituati:{}};
 const normCfg=x=>({...CFG0,...x,giro:String(x?.giro??'1'),mesociclo:+x?.mesociclo||1,fase:[2,3,4].includes(+x?.fase)?+x.fase:2,fasi:Array.isArray(x?.fasi)?x.fasi:[],abituati:x?.abituati||{}});
@@ -590,6 +590,7 @@ function vImpostazioni(){
   const riga=(k,puo,nome,si,no)=>`<label class="chk imp"><input type="checkbox" data-imp="${k}"${imp[k]&&puo?' checked':''}${puo?'':' disabled'}><span>${nome}<small>${puo?si:no}</small></span></label>`;
   return `<p><b>Suoneria del timer</b><br>Tocca un nome per sceglierla e sentirla: prima il recupero minimo, poi la fine.</p>
     <div class="seg" role="group" aria-label="Suoneria del timer">${Object.entries(SUONI).map(([k,s])=>`<button type="button" class="btn" data-a="suoneria" data-s="${k}" aria-pressed="${imp.suoneria===k}">${s.nome}</button>`).join('')}</div>
+    <div class="volu"><b>Volume</b><div class="seg" role="group" aria-label="Volume della suoneria">${[['basso','Basso'],['normale','Normale']].map(([k,n])=>`<button type="button" class="btn" data-a="volume" data-s="${k}" aria-pressed="${imp.volume===k}">${n}</button>`).join('')}</div></div>
     ${suono?'':`<div class="box mattino"><p>Il suono del timer è spento.</p><div class="acts">${btn('suonoSi','Riaccendi il suono','primary')}</div></div>`}
     ${riga('vibra','vibrate' in navigator,'Vibrazione','Al recupero minimo e alla fine.','Questo telefono non permette all’app di vibrare.')}
     ${riga('schermo','wakeLock' in navigator,'Schermo acceso per tutto l’allenamento','Dalla prima ✓ al salvataggio. Consuma più batteria. Se è spento, lo schermo resta acceso solo durante il recupero.','Questo telefono non lo permette.')}
@@ -628,7 +629,7 @@ const SUONI={
   squillo:{nome:'Squillo',onda:'triangle',picco:.9,min:[[1319,0,.2]],fine:[[2093,0,.12],[1568,.14,.12],[2093,.28,.12],[1568,.42,.12],[2093,.56,.4]]},
   sveglia:{nome:'Sveglia',onda:'square',picco:.45,min:[[1568,0,.15]],fine:[[2093,0,.12],[2093,.18,.12],[2093,.36,.12],[2093,.72,.12],[2093,.9,.12],[2093,1.08,.12]]}};
 /* impostazioni di questo telefono: non entrano nel backup. Un valore mancante o sconosciuto torna a quello normale. */
-const imp=(x=>({suoneria:Object.hasOwn(SUONI,x?.suoneria)?x.suoneria:'classica',vibra:x?.vibra!==false,schermo:x?.schermo===true}))(leggiLS(LI));
+const imp=(x=>({suoneria:Object.hasOwn(SUONI,x?.suoneria)?x.suoneria:'classica',vibra:x?.vibra!==false,schermo:x?.schermo===true,volume:x?.volume==='basso'?'basso':'normale'}))(leggiLS(LI));
 const salvaImp=()=>scriviLS(LI,imp);
 let AC=null,note=[],prove=[],giroProva=0,veglia=null,inVolo=false,suono=leggiLS(LU)!==0;
 function audio(){
@@ -638,8 +639,9 @@ function audio(){
   return AC;
 }
 function suona(t,note,s,lista){
+  const forza=s.picco*(imp.volume==='basso'?.25:1);
   note.forEach(([hz,da,dur])=>{const o=AC.createOscillator(),g=AC.createGain(),q=t+da;o.type=s.onda;o.frequency.value=hz;
-    g.gain.setValueAtTime(0,q);g.gain.linearRampToValueAtTime(s.picco,q+.015);g.gain.setValueAtTime(s.picco,q+dur-.05);g.gain.linearRampToValueAtTime(0,q+dur);
+    g.gain.setValueAtTime(0,q);g.gain.linearRampToValueAtTime(forza,q+.015);g.gain.setValueAtTime(forza,q+dur-.05);g.gain.linearRampToValueAtTime(0,q+dur);
     o.connect(g).connect(AC.destination);o.start(q);o.stop(q+dur+.02);lista.push(o)});
 }
 const spegni=l=>l.forEach(o=>{try{o.stop();o.disconnect()}catch(e){}});
@@ -822,7 +824,7 @@ $('view').addEventListener('click',async e=>{
     confDel=null;try{await cancellaSeduta(id)}catch(x){return toast('Non sono riuscito a eliminarla. Riprova tra poco.')}
     render();return toast('Seduta eliminata',async()=>{try{await scriviSeduta(doc)}catch(x){toast('Annullamento non riuscito.')}render()});
   }
-  if(a==='suoneria'){imp.suoneria=b.dataset.s;salvaImp();pianifica();provaSuono();return tieni()}
+  if(a==='suoneria'||a==='volume'){imp[a]=b.dataset.s;salvaImp();pianifica();provaSuono();return tieni()}
   if(a==='suonoSi'){accendiSuono(true);return provaSuono()}
   if(a==='exShare')return condividi();
   if(a==='exJson')return scarica();
