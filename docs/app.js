@@ -18,7 +18,7 @@ const kx=e=>e.chiave||('n:'+S(e.nome).toLowerCase());
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
 
 /* nome della versione: elenco e descrizioni in VERSIONI.md */
-const VERSIONE='10 · Scheda in ordine';
+const VERSIONE='11 · Suonerie dolci';
 const LS='allenamenti-v1',LB='allenamenti-bozza-v1',LT='allenamenti-timer-v1',LK='allenamenti-backup-v1',LU='allenamenti-suono-v1',LP='allenamenti-palestra-v1',LSC='allenamenti-scheda-v1',LST='allenamenti-storico-v1',LX='allenamenti-da-copiare-v1',LC='allenamenti-copia-v1',LI='allenamenti-impostazioni-v1';
 const CFG0={giro:'1',inizio:null,mesociclo:1,inizioBlocco:null,fase:2,fasi:[],abituati:{}};
 const normCfg=x=>({...CFG0,...x,giro:String(x?.giro??'1'),mesociclo:+x?.mesociclo||1,fase:[2,3,4].includes(+x?.fase)?+x.fase:2,fasi:Array.isArray(x?.fasi)?x.fasi:[],abituati:x?.abituati||{}});
@@ -624,7 +624,11 @@ const vibra=p=>{try{if(imp.vibra)navigator.vibrate&&navigator.vibrate(p)}catch(e
 const SUONI={
   classica:{nome:'Classica',onda:'triangle',picco:.9,min:[[880,0,.25]],fine:[[1047,0,.2],[1047,.28,.2],[1397,.56,.5]]},
   squillo:{nome:'Squillo',onda:'triangle',picco:.9,min:[[1319,0,.2]],fine:[[2093,0,.12],[1568,.14,.12],[2093,.28,.12],[1568,.42,.12],[2093,.56,.4]]},
-  sveglia:{nome:'Sveglia',onda:'square',picco:.45,min:[[1568,0,.15]],fine:[[2093,0,.12],[2093,.18,.12],[2093,.36,.12],[2093,.72,.12],[2093,.9,.12],[2093,1.08,.12]]}};
+  sveglia:{nome:'Sveglia',onda:'square',picco:.45,min:[[1568,0,.15]],fine:[[2093,0,.12],[2093,.18,.12],[2093,.36,.12],[2093,.72,.12],[2093,.9,.12],[2093,1.08,.12]]},
+  /* questi tre si spengono piano, come uno strumento. arm: [multiplo, forza] dei suoni che si sommano alla nota */
+  campanelle:{nome:'Campanelle',onda:'sine',picco:.6,arm:[[1,1],[2.76,.3]],min:[[1568,0,.9]],fine:[[2093,0,.9],[1568,.3,.9],[1319,.6,.9],[2093,.9,1.3]]},
+  marimba:{nome:'Marimba',onda:'sine',picco:.75,arm:[[1,1],[4,.18]],min:[[1047,0,.4],[1319,.14,.4]],fine:[[1047,0,.4],[1319,.14,.4],[1568,.28,.4],[2093,.42,.5],[1568,.7,.4],[2093,.84,.7]]},
+  carillon:{nome:'Carillon',onda:'triangle',picco:.55,arm:[[1,1],[2,.35]],min:[[1568,0,.7]],fine:[[1319,0,.7],[1568,.22,.7],[2093,.44,.7],[1976,.66,.7],[1568,.88,.7],[2093,1.1,1.3]]}};
 /* impostazioni di questo telefono: non entrano nel backup. Un valore mancante o sconosciuto torna a quello normale. */
 const imp=(x=>({suoneria:Object.hasOwn(SUONI,x?.suoneria)?x.suoneria:'classica',vibra:x?.vibra!==false,schermo:x?.schermo===true,volume:x?.volume==='basso'?'basso':'normale'}))(leggiLS(LI));
 const salvaImp=()=>scriviLS(LI,imp);
@@ -637,9 +641,10 @@ function audio(){
 }
 function suona(t,note,s,lista){
   const forza=s.picco*(imp.volume==='basso'?.25:1);
-  note.forEach(([hz,da,dur])=>{const o=AC.createOscillator(),g=AC.createGain(),q=t+da;o.type=s.onda;o.frequency.value=hz;
-    g.gain.setValueAtTime(0,q);g.gain.linearRampToValueAtTime(forza,q+.015);g.gain.setValueAtTime(forza,q+dur-.05);g.gain.linearRampToValueAtTime(0,q+dur);
-    o.connect(g).connect(AC.destination);o.start(q);o.stop(q+dur+.02);lista.push(o)});
+  note.forEach(([hz,da,dur])=>(s.arm||[[1,1]]).forEach(([m,v])=>{const o=AC.createOscillator(),g=AC.createGain(),q=t+da,f=forza*v;o.type=s.onda;o.frequency.value=hz*m;
+    g.gain.setValueAtTime(0,q);g.gain.linearRampToValueAtTime(f,q+(s.arm?.005:.015));
+    if(s.arm)g.gain.exponentialRampToValueAtTime(f/100,q+dur);else{g.gain.setValueAtTime(f,q+dur-.05);g.gain.linearRampToValueAtTime(0,q+dur)}
+    o.connect(g).connect(AC.destination);o.start(q);o.stop(q+dur+.02);lista.push(o)}));
 }
 const spegni=l=>l.forEach(o=>{try{o.stop();o.disconnect()}catch(e){}});
 const zitto=()=>{spegni(note);note=[]};
