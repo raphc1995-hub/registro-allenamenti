@@ -6,6 +6,7 @@ Togliere una novità non tocca i dati sul telefono.
 
 | Versione | Cosa cambia |
 |---|---|
+| **12 · Backup che funziona** | «Fai il backup» apre davvero la scelta di Drive su Android (il file ora finisce in .txt). Se il telefono rifiuta, il file si scarica da solo. |
 | **11 · Suonerie dolci** | Tre suonerie più dolci: Campanelle, Marimba, Carillon. |
 | **10 · Scheda in ordine** | Scheda e metodo: le voci sono raccolte in Regole e tecnica, Serie e RIR, Approfondimenti, Impostazioni. |
 | **9 · Tapis roulant** | «Fine seduta» diventa «Tapis roulant»: minuti, pendenza, km/h, kcal e note fatica tutti lì dentro. |

@@ -18,7 +18,7 @@ const kx=e=>e.chiave||('n:'+S(e.nome).toLowerCase());
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
 
 /* nome della versione: elenco e descrizioni in VERSIONI.md */
-const VERSIONE='11 · Suonerie dolci';
+const VERSIONE='12 · Backup che funziona';
 const LS='allenamenti-v1',LB='allenamenti-bozza-v1',LT='allenamenti-timer-v1',LK='allenamenti-backup-v1',LU='allenamenti-suono-v1',LP='allenamenti-palestra-v1',LSC='allenamenti-scheda-v1',LST='allenamenti-storico-v1',LX='allenamenti-da-copiare-v1',LC='allenamenti-copia-v1',LI='allenamenti-impostazioni-v1';
 const CFG0={giro:'1',inizio:null,mesociclo:1,inizioBlocco:null,fase:2,fasi:[],abituati:{}};
 const normCfg=x=>({...CFG0,...x,giro:String(x?.giro??'1'),mesociclo:+x?.mesociclo||1,fase:[2,3,4].includes(+x?.fase)?+x.fase:2,fasi:Array.isArray(x?.fasi)?x.fasi:[],abituati:x?.abituati||{}});
@@ -509,9 +509,9 @@ function salvaFile(nome,txt){
 }
 const testoBackup=()=>JSON.stringify({formato:'registro-allenamenti',versione:2,esportatoIl:new Date().toISOString(),cfg,sedute:recenti(),bozza,scheda,storico},null,1);
 /* alcuni telefoni condividono solo file di testo: stesso contenuto, nome .txt; il ripristino legge entrambi */
-const fileBackup=(txt,est)=>new File([txt],'registro-allenamenti-'+oggi()+est,{type:est==='.json'?'application/json':'text/plain'});
-const estBackup=()=>{try{return ['.json','.txt'].find(x=>navigator.canShare?.({files:[fileBackup('{}',x)]}))}catch(e){}};
-const condivisibile=()=>!!estBackup();
+/* si condivide come .txt: Chrome su Android rifiuta i .json, ma solo dopo il tocco (canShare dice comunque di sì). Il contenuto è lo stesso e «Ripristina» legge entrambi. */
+const fileBackup=txt=>new File([txt],'registro-allenamenti-'+oggi()+'.txt',{type:'text/plain'});
+const condivisibile=()=>{try{return !!navigator.canShare?.({files:[fileBackup('{}')]})}catch(e){return false}};
 function backupFatto(quando=new Date().toISOString()){scriviLS(LK,iso(new Date(quando)));scriviLS(LC,{quando});scriviLS(LX,null);if(sel==='storico')renderStorico();aggAvviso()}
 /* un file scaricato sta ancora sul telefono: il promemoria resta finché non dici che è al sicuro */
 function backupScaricato(){scriviLS(LC,{...copiaBk(),scaricato:new Date().toISOString()});scriviLS(LX,1);if(sel==='storico')renderStorico();aggAvviso()}
@@ -523,8 +523,8 @@ function testoAvviso(){
 }
 function scarica(){if(salvaFile('registro-allenamenti-'+oggi()+'.json',testoBackup())){backupScaricato();toast('Backup nella cartella Download. Mettine una copia fuori dal telefono, poi tocca «È al sicuro».')}}
 async function condividi(){
-  try{await navigator.share({files:[fileBackup(testoBackup(),estBackup())]});backupFatto();toast('Backup consegnato all’app che hai scelto.',null,3500)}
-  catch(e){toast(e?.name==='AbortError'?'Backup non salvato.':'Qui la condivisione non funziona: usa «Scarica il backup».')}
+  try{await navigator.share({files:[fileBackup(testoBackup())]});backupFatto();toast('Backup consegnato all’app che hai scelto.',null,3500)}
+  catch(e){if(e?.name==='AbortError')toast('Backup non salvato.');else scarica()} /* se il telefono rifiuta, il file si scarica: un backup esce comunque */
 }
 /* riga in alto: aggiornamento pronto o sedute senza copia. Mai mentre c'è un workout in corso. */
 function aggAvviso(){

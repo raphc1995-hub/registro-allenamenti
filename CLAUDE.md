@@ -4,7 +4,7 @@ Rispondi all'utente **in italiano**, con parole semplici: non è un programmator
 
 ## Regola numero uno: questo deposito è pubblico
 Non deve MAI contenere la scheda vera, pesi, sedute, dati sulla salute, nomi di palestre o di persone. Vale anche per i messaggi dei commit e le pull request.
-Se l'utente allega un file `registro-allenamenti-*.json` (il suo backup) si legge e si modifica fuori dal deposito, e non si aggiunge mai a git.
+Se l'utente allega un file `registro-allenamenti-*.json` o `.txt` (il suo backup) si legge e si modifica fuori dal deposito, e non si aggiunge mai a git.
 
 ## Cosa c'è
 - Indirizzo: https://raphc1995-hub.github.io/registro-allenamenti/
