@@ -6,6 +6,7 @@ Togliere una novità non tocca i dati sul telefono.
 
 | Versione | Cosa cambia |
 |---|---|
+| **10 · Scheda in ordine** | Scheda e metodo: le voci sono raccolte in Regole e tecnica, Serie e RIR, Approfondimenti, Impostazioni. |
 | **9 · Tapis roulant** | «Fine seduta» diventa «Tapis roulant»: minuti, pendenza, km/h, kcal e note fatica tutti lì dentro. |
 | **8 · Via la mattina dopo** | Tolta del tutto la domanda sulle ginocchia della mattina dopo. |
 | **7 · Volume** | Impostazioni: volume della suoneria Basso o Normale. |

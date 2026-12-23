@@ -18,7 +18,7 @@ const kx=e=>e.chiave||('n:'+S(e.nome).toLowerCase());
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
 
 /* nome della versione: elenco e descrizioni in VERSIONI.md */
-const VERSIONE='9 · Tapis roulant';
+const VERSIONE='10 · Scheda in ordine';
 const LS='allenamenti-v1',LB='allenamenti-bozza-v1',LT='allenamenti-timer-v1',LK='allenamenti-backup-v1',LU='allenamenti-suono-v1',LP='allenamenti-palestra-v1',LSC='allenamenti-scheda-v1',LST='allenamenti-storico-v1',LX='allenamenti-da-copiare-v1',LC='allenamenti-copia-v1',LI='allenamenti-impostazioni-v1';
 const CFG0={giro:'1',inizio:null,mesociclo:1,inizioBlocco:null,fase:2,fasi:[],abituati:{}};
 const normCfg=x=>({...CFG0,...x,giro:String(x?.giro??'1'),mesociclo:+x?.mesociclo||1,fase:[2,3,4].includes(+x?.fase)?+x.fase:2,fasi:Array.isArray(x?.fasi)?x.fasi:[],abituati:x?.abituati||{}});
@@ -558,23 +558,28 @@ function renderStorico(){
 /* ---------- scheda e metodo ---------- */
 function renderScheda(){
   const box=(k,t,h,s='')=>`<details class="box" data-k="${k}"${aperti.has(k)?' open':''}><summary>${t}<span class="sub">${s}</span></summary>${h}</details>`,ul=l=>`<ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  /* macrocategoria: contiene altre voci chiudibili */
+  const gruppo=(k,t,s,h)=>box(k,t,h,s).replace('class="box"','class="box gruppo"');
   const tec=new Map();scheda.sedute.forEach(w=>w.esercizi.forEach(e=>tec.has(e.tecnica)||tec.set(e.tecnica,e.nome)));
   const v=(g,f)=>scheda.sedute.flatMap(w=>w.esercizi).filter(e=>!g||e.gruppo===g).reduce((a,e)=>a+serieDi(e,f),0);
   const ff=cfg.fase,le=recenti().filter(s=>s.seduta==='S1'||s.seduta==='S3').slice(0,3),g=(s,k)=>(s.ginocchia?.[k]?.d??'–')+'/'+(s.ginocchia?.[k]?.s??'–');
   const nuovi=[...new Map(scheda.sedute.flatMap(w=>w.esercizi).filter(e=>e.nuovo).map(e=>[kx(e),e])).values()];
   $('view').innerHTML=`<section class="pag"><h2>Scheda e metodo</h2><p class="reg">${esc(scheda.nome)}. Versione ${esc(scheda.versione)}.</p>
+   ${gruppo('g-reg','Regole e tecnica','come allenarsi',`
    ${box('m-reg','Regole essenziali',ul(scheda.avvertenze))}
+   ${box('m-tec','Tecnica per esercizio',[...tec].map(([t,n])=>`<p><b>${esc(n)}.</b> ${esc(t)}</p>`).join(''))}`)}
+   ${gruppo('g-pro','Serie e RIR','quanto e quanto forte',`
+   ${box('m-rir','RIR per giro',`<table class="cen"><thead><tr><th>Giro</th><th>Multi</th><th>RDL</th><th>Isol.</th><th>Leg ext.</th></tr></thead><tbody>${scheda.rirProgressione.map(r=>`<tr${r===rigaRir(cfg.giro)?' class="ora"':''}><td>${esc(r.giro)}${String(r.giro)===String(nGiri())?' e oltre':''}</td><td>${esc(r.multi)}</td><td>${esc(r.rdl)}</td><td>${esc(r.iso)}</td><td>${esc(r.legext)}</td></tr>`).join('')}</tbody></table><p>${esc(scheda.rirNota)}</p>`)}
+   ${box('m-vol','Volume per gruppo',`<table class="cen"><thead><tr><th>Serie per giro</th><th>Inizio</th><th>Interm.</th><th>Obiett.</th></tr></thead><tbody>${scheda.gruppi.map(x=>`<tr><td>${esc(x)}</td>${[2,3,4].map(f=>`<td>${v(x,f)}</td>`).join('')}</tr>`).join('')}<tr class="ora"><td>Totale</td>${[2,3,4].map(f=>`<td>${v(null,f)}</td>`).join('')}</tr></tbody></table><p>Intermedia e obiettivo dipendono solo dalla Leg Extension e sono facoltative.</p>`,volume(ff)+' serie')}
+   ${box('m-nuovi','Esercizi nuovi: RIR '+esc(scheda.rirNuovi),`<p>Tieni questo margine nelle prime esposizioni. Quando ti senti sicuro togli la spunta: da lì vale il RIR del giro.</p>${nuovi.map(e=>`<label class="chk"><input type="checkbox" data-nuovo="${esc(kx(e))}"${nuovoAttivo(e)?' checked':''}> ${esc(e.nome)}</label>`).join('')}`)}
    ${box('m-leg','Leg Extension: volume',`<p>Oggi 2 workout da <b>${ff} serie</b>, ${ff*2} per giro. Si può passare da 2 a 3 e poi a 4 serie solo se le ginocchia hanno risposto bene e le indicazioni cliniche lo consentono, senza alzare insieme il carico.</p>
      ${le.length?`<p><b>Ultime risposte (dolore dopo, destro/sinistro)</b><br>${le.map(s=>esc(dataBreve(s.data))+': '+esc(g(s,'dopo'))).join('<br>')}</p>`:'<p>Non ci sono ancora sedute registrate con Leg Extension: nessuna base per decidere un aumento.</p>'}
      <label>Tolleranza osservata o conferma ricevuta<input id="faseNota" autocomplete="off" value="${esc(confFase?.nota)}"></label>
      <div class="acts">${ff<4?btn('fase',confFase?.f===ff+1?`Conferma: ${ff+1} serie in A e C`:`Passa a ${ff+1} serie`,'',`data-f="${ff+1}"`):''}${ff>2?btn('fase',confFase?.f===ff-1?`Conferma: ${ff-1} serie in A e C`:`Torna a ${ff-1} serie`,'',`data-f="${ff-1}"`):''}</div>
-     ${cfg.fasi.length?`<p class="reg">${cfg.fasi.map(x=>esc(dataBreve(x.data))+': '+esc(x.fase)+' serie. '+esc(x.nota)).join('<br>')}</p>`:''}`,ff+' serie')}
-   ${box('m-nuovi','Esercizi nuovi: RIR '+esc(scheda.rirNuovi),`<p>Tieni questo margine nelle prime esposizioni. Quando ti senti sicuro togli la spunta: da lì vale il RIR del giro.</p>${nuovi.map(e=>`<label class="chk"><input type="checkbox" data-nuovo="${esc(kx(e))}"${nuovoAttivo(e)?' checked':''}> ${esc(e.nome)}</label>`).join('')}`)}
-   ${box('m-rir','RIR per giro',`<table class="cen"><thead><tr><th>Giro</th><th>Multi</th><th>RDL</th><th>Isol.</th><th>Leg ext.</th></tr></thead><tbody>${scheda.rirProgressione.map(r=>`<tr${r===rigaRir(cfg.giro)?' class="ora"':''}><td>${esc(r.giro)}${String(r.giro)===String(nGiri())?' e oltre':''}</td><td>${esc(r.multi)}</td><td>${esc(r.rdl)}</td><td>${esc(r.iso)}</td><td>${esc(r.legext)}</td></tr>`).join('')}</tbody></table><p>${esc(scheda.rirNota)}</p>`)}
-   ${box('m-vol','Volume per gruppo',`<table class="cen"><thead><tr><th>Serie per giro</th><th>Inizio</th><th>Interm.</th><th>Obiett.</th></tr></thead><tbody>${scheda.gruppi.map(x=>`<tr><td>${esc(x)}</td>${[2,3,4].map(f=>`<td>${v(x,f)}</td>`).join('')}</tr>`).join('')}<tr class="ora"><td>Totale</td>${[2,3,4].map(f=>`<td>${v(null,f)}</td>`).join('')}</tr></tbody></table><p>Intermedia e obiettivo dipendono solo dalla Leg Extension e sono facoltative.</p>`,volume(ff)+' serie')}
+     ${cfg.fasi.length?`<p class="reg">${cfg.fasi.map(x=>esc(dataBreve(x.data))+': '+esc(x.fase)+' serie. '+esc(x.nota)).join('<br>')}</p>`:''}`,ff+' serie')}`)}
+   ${gruppo('g-app','Approfondimenti','da leggere con calma',`
    ${scheda.approfondimenti.map((a,i)=>box('m-a'+i,esc(a.titolo),ul(a.punti))).join('')}
-   ${box('m-tec','Tecnica per esercizio',[...tec].map(([t,n])=>`<p><b>${esc(n)}.</b> ${esc(t)}</p>`).join(''))}
-   ${box('m-dub','Da chiarire',ul(scheda.daChiarire),scheda.daChiarire.length+' punti')}
+   ${box('m-dub','Da chiarire',ul(scheda.daChiarire),scheda.daChiarire.length+' punti')}`)}
    ${box('m-imp','Impostazioni',vImpostazioni(),'timer e schermo')}</section>`;
 }
 
