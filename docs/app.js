@@ -18,8 +18,8 @@ const kx=e=>e.chiave||('n:'+S(e.nome).toLowerCase());
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
 
 /* nome della versione: elenco e descrizioni in VERSIONI.md */
-const VERSIONE='12 · Backup che funziona';
-const LS='allenamenti-v1',LB='allenamenti-bozza-v1',LT='allenamenti-timer-v1',LK='allenamenti-backup-v1',LU='allenamenti-suono-v1',LP='allenamenti-palestra-v1',LSC='allenamenti-scheda-v1',LST='allenamenti-storico-v1',LX='allenamenti-da-copiare-v1',LC='allenamenti-copia-v1',LI='allenamenti-impostazioni-v1';
+const VERSIONE='13 · Backup su GitHub';
+const LS='allenamenti-v1',LB='allenamenti-bozza-v1',LT='allenamenti-timer-v1',LK='allenamenti-backup-v1',LU='allenamenti-suono-v1',LP='allenamenti-palestra-v1',LSC='allenamenti-scheda-v1',LST='allenamenti-storico-v1',LX='allenamenti-da-copiare-v1',LC='allenamenti-copia-v1',LI='allenamenti-impostazioni-v1',LG='allenamenti-github-v1';
 const CFG0={giro:'1',inizio:null,mesociclo:1,inizioBlocco:null,fase:2,fasi:[],abituati:{}};
 const normCfg=x=>({...CFG0,...x,giro:String(x?.giro??'1'),mesociclo:+x?.mesociclo||1,fase:[2,3,4].includes(+x?.fase)?+x.fase:2,fasi:Array.isArray(x?.fasi)?x.fasi:[],abituati:x?.abituati||{}});
 let scheda=null,storico={sedute:[]},sedute=[],cfg=normCfg({});
@@ -32,6 +32,7 @@ let statGiro=null,statEs=null,statW='S2',statP=null,rifai=null;
 /* ---------- bozza: resta nel telefono finché non salvi ---------- */
 const leggiLS=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const scriviLS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let gh=(x=>x&&x.repo&&x.chiave?x:null)(leggiLS(LG)),ghForm=null,ghT=null,ghVolo=false,ghMod=0;
 function persisti(){Object.values(bozza.per).forEach(p=>{if(!bozzaPiena(p)){delete p.t0;delete p.t1;delete p.pal}});if(scheda)Object.values(bozza.per).forEach(p=>{if(!p.pal&&bozzaPiena(p))p.pal=palBase()});scriviLS(LB,Object.keys(bozza.per).length?bozza:null);if(imp.schermo)sveglio()}
 function leggiBozza(d){
   let b=leggiLS(LB);const caldo=!!(d&&d.per&&typeof d.per==='object');if(caldo)b=d;
@@ -61,7 +62,7 @@ function righe(es){
 /* ---------- salvataggio: prima si scrive nel telefono, poi si aggiorna lo schermo. Se la scrittura fallisce, chi chiama lo dice. ---------- */
 /* copia fuori dal telefono: quando={ultima copia consegnata}, scaricato={file solo scaricato, da mettere al sicuro}. Ogni modifica alle sedute rende vecchio il file scaricato. */
 const copiaBk=()=>leggiLS(LC)||{};
-const daCopiare=()=>{scriviLS(LX,1);const c=copiaBk();if(c.scaricato){delete c.scaricato;scriviLS(LC,c)}};
+const daCopiare=()=>{scriviLS(LX,1);const c=copiaBk();if(c.scaricato){delete c.scaricato;scriviLS(LC,c)}ghSegna()};
 const scriviForte=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 async function scriviSeduta(s){
   const l=sedute.some(x=>x.id===s.id)?sedute.map(x=>x.id===s.id?s:x):[...sedute,s];
@@ -73,7 +74,7 @@ async function cancellaSeduta(id){
 }
 async function scriviCfg(patch){
   const c=normCfg({...cfg,...patch});
-  scriviForte(LS,{sedute,cfg:c});cfg=c;
+  scriviForte(LS,{sedute,cfg:c});cfg=c;ghSegna();
 }
 /* la scheda arriva da un file: si controlla prima di usarla */
 const schedaOk=s=>{const L=Array.isArray;try{return !!(s&&S(s.versione)&&['rirProgressione','avvertenze','sedute','gruppi','approfondimenti','daChiarire'].every(k=>L(s[k]))&&s.rirProgressione.length&&s.sedute.length&&s.palestre&&Object.keys(s.palestre).length
@@ -81,7 +82,7 @@ const schedaOk=s=>{const L=Array.isArray;try{return !!(s&&S(s.versione)&&['rirPr
 function cambiaScheda(s,st){
   const prima=[scheda,storico],usa=(a,b)=>{scheda=a;storico=b;viste={}};
   usa(s,Array.isArray(st?.sedute)&&st.sedute.length>=(storico.sedute||[]).length?st:storico);
-  try{render();scriviForte(LSC,scheda);scriviForte(LST,storico)}catch(e){usa(...prima);scriviLS(LSC,scheda);scriviLS(LST,storico);throw e}
+  try{render();scriviForte(LSC,scheda);scriviForte(LST,storico);ghSegna()}catch(e){usa(...prima);scriviLS(LSC,scheda);scriviLS(LST,storico);throw e}
 }
 
 /* ---------- regole della scheda ---------- */
@@ -496,6 +497,7 @@ function vBackup(){
   const u=leggiLS(LK);
   return `<p>I dati stanno solo su questo dispositivo. Se lo perdi, lo cambi o svuoti i dati del browser, li recuperi soltanto da un backup: tienine una copia fuori dal telefono, per esempio su Drive.</p>
    <p class="reg">Ultimo backup: ${u?esc(dataBreve(u)):'mai'}.</p>
+   ${gh?`<p class="reg">Copia automatica su GitHub: <span data-ghs>${ghRiga()}</span></p>`:''}
    ${copiaBk().scaricato?`<div class="box mattino"><p>Hai scaricato un backup, ma è ancora su questo telefono. Copialo altrove, per esempio su Drive.</p><div class="acts">${btn('bkOk','È al sicuro','primary')}</div></div>`:''}
    <div class="acts">${condivisibile()?btn('exShare','Backup su Drive o altrove','primary')+btn('exJson','Scarica il backup'):btn('exJson','Scarica il backup','primary')}${btn('exCsv','Tabella serie (CSV)')}${btn('exMd','Per Obsidian (Markdown)')}</div>
    ${fb?`<p class="note err">${esc(fb.msg)}</p><textarea class="fb" readonly aria-label="Testo da copiare">${esc(fb.txt)}</textarea>${btn('fbCopia','Copia il testo')}`:''}
@@ -526,13 +528,92 @@ async function condividi(){
   try{await navigator.share({files:[fileBackup(testoBackup())]});backupFatto();toast('Backup consegnato all’app che hai scelto.',null,3500)}
   catch(e){if(e?.name==='AbortError')toast('Backup non salvato.');else scarica()} /* se il telefono rifiuta, il file si scarica: un backup esce comunque */
 }
+/* ---------- backup automatico su un deposito GitHub privato: facoltativo e spento finché non lo attivi ----------
+   gh={repo,chiave,ultimo,sporco:{da quando ci sono modifiche non copiate},errore:{t:testo,grave}}. La chiave resta su questo telefono: mai nel backup, mai a schermo.
+   Prima di ogni invio si controlla che il deposito sia privato: se è diventato pubblico non parte niente. */
+function ghScrivi(p){gh=gh&&{...gh,...p};scriviLS(LG,gh)}
+const ghBusta=t=>{const b=new TextEncoder().encode(t);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
+const ghErr=(t,grave)=>Object.assign(new Error(t),{t,grave});
+async function ghChiama(c,via,corpo){
+  let r;try{r=await fetch('https://api.github.com/repos/'+c.repo+via,{method:corpo?'PUT':'GET',cache:'no-store',credentials:'omit',signal:AbortSignal.timeout?.(3e4),headers:{Authorization:'Bearer '+c.chiave,Accept:'application/vnd.github+json'},...(corpo?{body:JSON.stringify(corpo)}:{})})}
+  catch(e){throw ghErr('Rete assente o lenta: riprovo da solo.')}
+  if(r.status===401)throw ghErr('La chiave è scaduta o sbagliata.',true);
+  if(r.status===429||r.status>=500||(r.status===403&&r.headers.get('x-ratelimit-remaining')==='0'))throw ghErr('GitHub non risponde bene: riprovo da solo.');
+  if(r.status===403)throw ghErr('La chiave non può scrivere: serve il permesso «Contents: Read and write».',true);
+  return r;
+}
+async function ghInvia(c,txt){
+  const d=await ghChiama(c,'');
+  if(!d.ok)throw ghErr('Deposito non trovato: controlla il nome e che la chiave valga per quello.',true);
+  if((await d.json()).private!==true)throw ghErr('Questo deposito è pubblico: chiunque leggerebbe i tuoi dati. Non ho inviato niente.',true);
+  /* un file al giorno; nello stesso giorno si aggiorna, e GitHub conserva comunque le copie di prima */
+  const via='/contents/registro-allenamenti-'+oggi()+'.json';
+  for(let giro=0;;giro++){
+    const v=await ghChiama(c,via),sha=v.ok?(await v.json()).sha:undefined;
+    const r=await ghChiama(c,via,{message:'Backup '+oggi(),content:ghBusta(txt),...(sha?{sha}:{})});
+    if(r.ok)return;
+    if(r.status===404)throw ghErr('La chiave non può scrivere: serve il permesso «Contents: Read and write».',true);
+    if(giro||![409,422].includes(r.status))throw ghErr('GitHub non ha accettato il file: riprovo da solo.');
+  }
+}
+/* dopo una modifica aspetta qualche secondo, così un «Annulla» non fa partire due invii */
+function ghSegna(){ghMod++;if(!gh)return;if(!gh.sporco)ghScrivi({sporco:new Date().toISOString()});clearTimeout(ghT);ghT=setTimeout(ghVai,8e3)}
+async function ghVai(){
+  if(!gh?.sporco||ghVolo||!pronta||navigator.onLine===false)return;
+  ghVolo=true;const c=gh,m=ghMod,quando=new Date().toISOString();let e=null;
+  try{await ghInvia(c,testoBackup())}catch(x){e=x}
+  ghVolo=false;
+  if(!gh||gh.chiave!==c.chiave||gh.repo!==c.repo)return; /* spento o cambiato nel frattempo */
+  if(e)ghScrivi({errore:{t:e.t||'Invio non riuscito: riprovo da solo.',grave:!!e.grave}});
+  else{ghScrivi({ultimo:quando,errore:null,sporco:ghMod===m?null:new Date().toISOString()});ghFatto(quando,ghMod===m)}
+  /* modifiche arrivate durante l'invio, oppure un intoppo passeggero: si riprova. Se serve il tuo intervento no. */
+  if(e?!e.grave:ghMod!==m){clearTimeout(ghT);ghT=setTimeout(ghVai,e?12e4:8e3)}
+  ghMostra();
+}
+function ghFatto(quando,tutto){scriviLS(LK,iso(new Date(quando)));scriviLS(LC,{quando});if(tutto)scriviLS(LX,null)}
+const ghStato=()=>gh.errore?gh.errore.t:gh.sporco?'In attesa: parte appena c’è rete.':'Tutto copiato.';
+/* ridisegna solo le righe di stato: non deve disturbare quello che stai scrivendo */
+function ghMostra(){document.querySelectorAll('[data-ghs]').forEach(x=>{x.innerHTML=ghRiga()});aggAvviso()}
+const ghRiga=()=>gh?`${gh.errore?.grave?'<b>Fermo.</b> ':''}${esc(ghStato())}${gh.ultimo?' Ultima copia: '+esc(dataBreve(iso(new Date(gh.ultimo))))+' alle '+esc(new Date(gh.ultimo).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}))+'.':''}`:'';
+function vGitHub(){
+  const t='<h3>Backup automatico su GitHub</h3>';
+  if(!ghForm)return t+(gh?`<p>Deposito privato <b>${esc(gh.repo)}</b>.<br><span data-ghs>${ghRiga()}</span></p><div class="acts">${btn('ghOra','Copia adesso')}${btn('ghApri','Cambia chiave')}${btn('ghSpegni','Spegni')}</div>`
+    :`<p>Spento. Se lo attivi, dopo ogni modifica l’app copia scheda e sedute in un tuo deposito GitHub <b>privato</b>.</p><div class="acts">${btn('ghApri','Attiva')}</div>`);
+  const link=(u,x)=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${x}</a>`;
+  return t+`<ol class="passi"><li>${link('https://github.com/new?name=allenamenti-backup&amp;visibility=private','Crea un deposito')} e controlla che sia segnato <b>Private</b>.</li>
+     <li>${link('https://github.com/settings/personal-access-tokens/new?name=Allenamenti&amp;contents=write&amp;expires_in=366','Crea la chiave')}. In «Repository access» scegli <b>Only select repositories</b> e solo quel deposito. Poi «Generate token» e copiala.</li><li>Incolla qui sotto.</li></ol>
+    <label>Deposito (nome utente/nome)<input data-gh="repo" value="${esc(ghForm.repo)}" placeholder="utente/allenamenti-backup" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+    <label>Chiave<input type="password" data-gh="chiave" value="${esc(ghForm.chiave)}" placeholder="github_pat_…" autocomplete="off"></label>
+    <p class="reg">La chiave resta su questo telefono e non entra nei backup. Non darla a nessuno.</p>
+    ${ghForm.err?`<p class="note err">${esc(ghForm.err)}</p>`:''}
+    <div class="acts">${btn('ghAttiva',ghForm.prova?'Provo…':'Prova e attiva','primary',ghForm.prova?'disabled':'')}${btn('ghChiudi','Annulla')}</div>`;
+}
+const ghPulisci=r=>S(r).replace(/^(https?:\/\/)?(www\.)?github\.com\//i,'').replace(/[?#].*$/,'').replace(/\/+$/,'').replace(/\.git$/i,'');
+/* si attiva solo se la prima copia arriva davvero */
+async function ghAttiva(){
+  const f=ghForm;if(!f||f.prova)return;
+  const c={repo:ghPulisci(f.repo),chiave:S(f.chiave).replace(/\s/g,'')},no=t=>{f.err=t;f.prova=false;if(ghForm===f)tieni()};
+  if(!/^[\w-]+\/[\w.-]+$/.test(c.repo))return no('Scrivi il deposito così: utente/allenamenti-backup');
+  if(!/^github_pat_\w{20,}$/.test(c.chiave))return no('Questa non sembra la chiave giusta: deve iniziare con github_pat_. Le chiavi «classic» aprono tutti i tuoi depositi, quindi qui non le accetto.');
+  f.err='';f.prova=true;tieni();
+  const m=ghMod,quando=new Date().toISOString();
+  try{await ghInvia(c,testoBackup())}catch(e){return no(e.grave?e.t:'Non riesco a raggiungere GitHub. Controlla la rete e riprova.')}
+  if(ghForm!==f)return;
+  gh={...c,ultimo:quando,sporco:ghMod===m?null:quando,errore:null};scriviLS(LG,gh);ghForm=null;ghFatto(quando,ghMod===m);if(gh.sporco)ghSegna();
+  tieni();toast('Backup automatico attivo: la prima copia è su GitHub.');
+}
+window.addEventListener('online',()=>ghVai());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ghVai()});
+
 /* riga in alto: aggiornamento pronto o sedute senza copia. Mai mentre c'è un workout in corso. */
 function aggAvviso(){
-  const a=$('avviso'),occupato=pronta&&sedScheda(sel)&&bozzaPiena(bozza.per[sel]),bk=pronta&&leggiLS(LX)&&!(sel==='storico'&&sub==='backup');
-  a.hidden=occupato||!(nuovaVersione||bk);if(a.hidden)return;
-  a.innerHTML=nuovaVersione?'<span>C’è una versione nuova dell’app.</span><button type="button" class="btn" data-v="agg">Aggiorna</button>':`<span>${esc(testoAvviso())}</span>${copiaBk().scaricato?'<button type="button" class="btn" data-v="ok">È al sicuro</button>':'<button type="button" class="btn" data-v="bk">Fai il backup</button>'}`;
+  const a=$('avviso'),occupato=pronta&&sedScheda(sel)&&bozzaPiena(bozza.per[sel]),guasto=pronta&&!!gh?.errore?.grave,
+    /* col backup automatico acceso il promemoria tace, a meno che non riesca a partire da due giorni */
+    bk=pronta&&leggiLS(LX)&&!(sel==='storico'&&sub==='backup')&&(!gh||(gh.sporco&&Date.now()-Date.parse(gh.sporco)>1728e5));
+  a.hidden=occupato||!(nuovaVersione||bk||guasto);if(a.hidden)return;
+  a.innerHTML=nuovaVersione?'<span>C’è una versione nuova dell’app.</span><button type="button" class="btn" data-v="agg">Aggiorna</button>':guasto?'<span>Il backup su GitHub si è fermato.</span><button type="button" class="btn" data-v="gh">Sistema</button>':`<span>${esc(testoAvviso())}</span>${copiaBk().scaricato?'<button type="button" class="btn" data-v="ok">È al sicuro</button>':'<button type="button" class="btn" data-v="bk">Fai il backup</button>'}`;
 }
-$('avviso').addEventListener('click',e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v==='agg')location.reload();if(v==='ok')alSicuro();if(v==='bk')condivisibile()?condividi():scarica()});
+$('avviso').addEventListener('click',e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v==='agg')location.reload();if(v==='ok')alSicuro();if(v==='gh'){aperti.add('m-imp');vaiA('scheda');$('view').querySelector('[data-ghs]')?.scrollIntoView({block:'center'})}if(v==='bk')condivisibile()?condividi():scarica()});
 const csvTesto=()=>{
   const q=v=>{const t=S(v);return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
   const R=[['origine','mesociclo','giro','data','palestra','workout','esercizio','tipo','serie_n','peso_scritto','peso_num','unita','rep_fatte','rir_reale','serie_previste','rep_previste','rir_previsto','recupero_previsto','regolazioni','nota']];
@@ -580,7 +661,7 @@ function renderScheda(){
    ${gruppo('g-app','Approfondimenti','da leggere con calma',`
    ${scheda.approfondimenti.map((a,i)=>box('m-a'+i,esc(a.titolo),ul(a.punti))).join('')}
    ${box('m-dub','Da chiarire',ul(scheda.daChiarire),scheda.daChiarire.length+' punti')}`)}
-   ${box('m-imp','Impostazioni',vImpostazioni(),'timer e schermo')}</section>`;
+   ${box('m-imp','Impostazioni',vImpostazioni(),'timer, schermo, backup')}</section>`;
 }
 
 function vImpostazioni(){
@@ -592,6 +673,7 @@ function vImpostazioni(){
     ${riga('vibra','vibrate' in navigator,'Vibrazione','Al recupero minimo e alla fine.','Questo telefono non permette all’app di vibrare.')}
     ${riga('schermo','wakeLock' in navigator,'Schermo acceso per tutto l’allenamento','Dalla prima ✓ al salvataggio. Consuma più batteria. Se è spento, lo schermo resta acceso solo durante il recupero.','Questo telefono non lo permette.')}
     <p class="reg">A schermo bloccato o con un’altra app aperta il suono può non partire.</p>
+    ${vGitHub()}
     <p class="reg"><b>Versione dell’app: ${esc(VERSIONE)}</b></p>`;
 }
 function aggiornaBozza(){
@@ -739,6 +821,7 @@ $('view').addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
   if(t.id==='dataSed'){perSed(sel).data=t.value||null;persisti();return}
   if(t.id==='faseNota'){if(confFase)confFase.nota=t.value;return}
+  if(d.gh){if(ghForm)ghForm[d.gh]=t.value;return}
   if(d.fine){const f=perSed(sel).fine;f[d.fine]=t.value;persisti();if($('ginR')){$('ginR').textContent=riassGin(f);$('ginAv').hidden=!segnali(f)}if($('ginB'))$('ginB').hidden=!ginDaFare(f);if($('fineR'))$('fineR').textContent=riassFine(f);return}
   const [card,es]=esDi(t);if(!es)return;
   if(d.c){const r=righe(es)[+d.i];if(r){r[d.c]=t.value;if(d.c==='peso'){togliSug(t,r);fissaUnita(es);aggProposte(card,es)}if(d.c==='rep'&&r.cop){delete r.cop;t.classList.remove('cop')}persisti()}}
@@ -823,6 +906,11 @@ $('view').addEventListener('click',async e=>{
   }
   if(a==='suoneria'||a==='volume'){imp[a]=b.dataset.s;salvaImp();pianifica();provaSuono();return tieni()}
   if(a==='suonoSi'){accendiSuono(true);return provaSuono()}
+  if(a==='ghApri'){ghForm={repo:gh?.repo||'',chiave:'',err:''};return tieni()}
+  if(a==='ghChiudi'){ghForm=null;return tieni()}
+  if(a==='ghAttiva')return ghAttiva();
+  if(a==='ghOra'){if(!gh.sporco)ghScrivi({sporco:new Date().toISOString()});b.disabled=true;await ghVai();if(b.isConnected)b.disabled=false;return toast(gh?ghStato():'Spento.',null,3500)}
+  if(a==='ghSpegni'){const v=gh;gh=null;scriviLS(LG,null);tieni();aggAvviso();return toast('Backup automatico spento. La chiave non è più su questo telefono.',()=>{gh=v;scriviLS(LG,gh);tieni();ghVai()})}
   if(a==='exShare')return condividi();
   if(a==='exJson')return scarica();
   if(a==='bkOk')return alSicuro();
@@ -884,7 +972,7 @@ function carica(){
   scheda=s;viste={};storico=leggiLS(LST)||{sedute:[]};leggiBozza();pronta=true;aggiornaBozza();
   $('benv').hidden=true;$('app').hidden=false;$('testa').hidden=false;
   const t=leggiLS(LT);if(t&&Date.now()-t.max<6e5){T={...t,f:null};accendi()}
-  render();try{navigator.storage?.persist?.()}catch(e){}
+  render();ghVai();try{navigator.storage?.persist?.()}catch(e){}
 }
 /* app aperta due volte: quella dietro si riallinea, così non riscrive dati vecchi */
 window.addEventListener('storage',e=>{if(!pronta||e.key!==LS)return;const d=leggiLS(LS);if(!d)return;sedute=d.sedute||[];cfg=normCfg(d.cfg||{});

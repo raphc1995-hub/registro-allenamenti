@@ -6,6 +6,7 @@ Togliere una novità non tocca i dati sul telefono.
 
 | Versione | Cosa cambia |
 |---|---|
+| **13 · Backup su GitHub** | Facoltativo, spento all'inizio: in Impostazioni si collega un deposito GitHub privato e l'app ci copia da sola scheda e sedute dopo ogni modifica. |
 | **12 · Backup che funziona** | «Fai il backup» apre davvero la scelta di Drive su Android (il file ora finisce in .txt). Se il telefono rifiuta, il file si scarica da solo. |
 | **11 · Suonerie dolci** | Tre suonerie più dolci: Campanelle, Marimba, Carillon. |
 | **10 · Scheda in ordine** | Scheda e metodo: le voci sono raccolte in Regole e tecnica, Serie e RIR, Approfondimenti, Impostazioni. |

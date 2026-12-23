@@ -16,7 +16,7 @@ Se l'utente allega un file `registro-allenamenti-*.json` o `.txt` (il suo backup
 
 ## Dove stanno i dati
 Solo nel `localStorage` del telefono, chiavi `allenamenti-*`:
-`-v1` sedute e ciclo (`{sedute,cfg}`), `-scheda-v1` scheda, `-storico-v1` archivio vecchio, `-bozza-v1` workout in corso, `-timer-v1`, `-suono-v1`, `-palestra-v1`, `-mattino-v1` (non più usata: la domanda della mattina dopo è stata tolta), `-backup-v1` data dell'ultimo backup, `-da-copiare-v1` ci sono sedute senza backup, `-copia-v1` quando è uscita l'ultima copia dal telefono, `-impostazioni-v1` suoneria, vibrazione e schermo (restano sul telefono, non vanno nel backup).
+`-v1` sedute e ciclo (`{sedute,cfg}`), `-scheda-v1` scheda, `-storico-v1` archivio vecchio, `-bozza-v1` workout in corso, `-timer-v1`, `-suono-v1`, `-palestra-v1`, `-mattino-v1` (non più usata: la domanda della mattina dopo è stata tolta), `-backup-v1` data dell'ultimo backup, `-da-copiare-v1` ci sono sedute senza backup, `-copia-v1` quando è uscita l'ultima copia dal telefono, `-impostazioni-v1` suoneria, vibrazione e schermo (restano sul telefono, non vanno nel backup), `-github-v1` collegamento per il backup automatico, **chiave di accesso compresa**: non deve mai finire nel backup, a schermo o in git.
 - **Non rinominare le chiavi e non cambiare la forma dei dati** senza una conversione automatica provata: sul telefono ci sono dati veri e nessun server da cui recuperarli.
 - L'indirizzo del sito non deve cambiare (nome del deposito, nome utente, cartella): i dati sono legati all'indirizzo.
 - Il formato del backup (`formato:"registro-allenamenti"`) deve restare leggibile anche per i file vecchi.
@@ -34,7 +34,7 @@ La scheda non è qui: è nel backup, alla voce `scheda`. Quindi:
 - La ✓ avvia il timer solo se è fermo o finito. Il tasto del timer sta fuori da «Altro»; tecnica e pesi precedenti sono pannelli separati.
 - Dopo il salvataggio il workout resta visibile e compilato. Oltre l'ultimo giro si può proseguire con i suoi RIR. Il deload non è obbligatorio.
 - Un solo esercizio aperto alla volta, schermate compatte. Conta la semplicità d'uso in palestra.
-- Niente peso corporeo nell'app. Nessun invio di dati fuori dal telefono, nessuna statistica d'uso, nessuna libreria esterna.
+- Niente peso corporeo nell'app. Nessun invio di dati fuori dal telefono, con una sola eccezione voluta dall'utente: il backup automatico su un suo deposito GitHub **privato**, spento finché non lo attiva. Nessuna statistica d'uso, nessuna libreria esterna.
 
 ## Prima di consegnare una modifica
 1. `node prove/controlla.js`
