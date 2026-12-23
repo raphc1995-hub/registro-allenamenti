@@ -6,6 +6,7 @@ Togliere una novità non tocca i dati sul telefono.
 
 | Versione | Cosa cambia |
 |---|---|
+| **8 · Via la mattina dopo** | Tolta del tutto la domanda sulle ginocchia della mattina dopo. |
 | **7 · Volume** | Impostazioni: volume della suoneria Basso o Normale. |
 | **6 · Nota che torna** | La nota scritta l'ultima volta per un esercizio si rivede dentro l'esercizio. Se non c'è, non compare niente. |
 | **5 · Prossimo esercizio** | Finito un esercizio compare un tasto che apre il prossimo ancora da fare. |
