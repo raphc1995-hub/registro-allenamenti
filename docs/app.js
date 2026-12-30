@@ -18,7 +18,7 @@ const kx=e=>e.chiave||('n:'+S(e.nome).toLowerCase());
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
 
 /* nome della versione: elenco e descrizioni in VERSIONI.md */
-const VERSIONE='13 · Backup su GitHub';
+const VERSIONE='14 · Senza ginocchia';
 const LS='allenamenti-v1',LB='allenamenti-bozza-v1',LT='allenamenti-timer-v1',LK='allenamenti-backup-v1',LU='allenamenti-suono-v1',LP='allenamenti-palestra-v1',LSC='allenamenti-scheda-v1',LST='allenamenti-storico-v1',LX='allenamenti-da-copiare-v1',LC='allenamenti-copia-v1',LI='allenamenti-impostazioni-v1',LG='allenamenti-github-v1';
 const CFG0={giro:'1',inizio:null,mesociclo:1,inizioBlocco:null,fase:2,fasi:[],abituati:{}};
 const normCfg=x=>({...CFG0,...x,giro:String(x?.giro??'1'),mesociclo:+x?.mesociclo||1,fase:[2,3,4].includes(+x?.fase)?+x.fase:2,fasi:Array.isArray(x?.fasi)?x.fasi:[],abituati:x?.abituati||{}});
@@ -312,18 +312,6 @@ function apriSola(card){
   ricorda(card.dataset.es);
   window.scrollBy(0,card.getBoundingClientRect().top-$('tabs').getBoundingClientRect().height-6);
 }
-const scala=(k,v,l)=>`<select id="f-${k}" data-fine="${k}" aria-label="${l}"><option value="">–</option>${Array.from({length:11},(_,i)=>`<option${S(v)===String(i)?' selected':''}>${i}</option>`).join('')}</select>`;
-const siNo=(k,v,l)=>`<select id="f-${k}" data-fine="${k}" aria-label="${l}"><option value="">–</option><option${v==='No'?' selected':''}>No</option><option${v==='Sì'?' selected':''}>Sì</option></select>`;
-const FASI=[['prima','Prima'],['durante','Durante'],['dopo','Dopo']];
-const segnali=f=>f.gonfioreD==='Sì'||f.gonfioreS==='Sì'||['durante','dopo'].some(k=>+f[k+'D']>0||+f[k+'S']>0);
-function boxGinocchia(f){
-  const r=FASI.map(([k,t])=>`<span>${t}</span>${scala(k+'D',f[k+'D'],'Ginocchio destro, '+t)}${scala(k+'S',f[k+'S'],'Ginocchio sinistro, '+t)}`).join('');
-  return `<details class="box" data-k="gin"${aperti.has('gin')?' open':''}><summary>Ginocchia<span class="sub" id="ginR">${riassGin(f)}</span></summary>
-   <div class="gin"><span class="lb">Dolore 0–10</span><span class="lb">Destro</span><span class="lb">Sinistro</span>${r}<span>Gonfiore o fastidio</span>${siNo('gonfioreD',f.gonfioreD,'Gonfiore destro')}${siNo('gonfioreS',f.gonfioreS,'Gonfiore sinistro')}</div>
-   <label>Esercizio, regolazioni o ROM, note<input id="f-ginNote" data-fine="ginNote" value="${esc(f.ginNote??f.ginocchia??'')}" autocomplete="off"></label></details>
-   <p class="allerta" id="ginAv"${segnali(f)?'':' hidden'}>Dolore articolare, gonfiore o peggioramento: sospendi l’esercizio interessato e chiedi rivalutazione.</p>`;
-}
-const riassGin=f=>FASI.filter(([k])=>S(f[k+'D'])||S(f[k+'S'])).map(([k,t])=>t.toLowerCase()+' '+(S(f[k+'D'])||'–')+'/'+(S(f[k+'S'])||'–')).join(', ')||'da compilare';
 /* cosa c'è dentro «Tapis roulant» quando è chiuso */
 const riassFine=f=>[S(f.cardioMin)&&S(f.cardioMin)+' min',S(f.pendenza)&&S(f.pendenza).replace(/\s*%$/,'')+'%',S(f.velocita)&&S(f.velocita)+' km/h',S(f.kcal)&&S(f.kcal)+' kcal',S(f.fatica)&&'nota ✓'].filter(Boolean).join(' · ')||'da compilare';
 function conta(){
@@ -343,10 +331,8 @@ const nelGiro=d=>meso(d)===cfg.mesociclo&&String(d.giro)===String(cfg.giro);
 /* dopo una correzione si torna dove la seduta si vede: nel workout se è di questo giro, altrimenti nello storico */
 const torna=d=>nelGiro(d)?d.seduta:'storico';
 const scegliPal=g=>PAL().length<2?'':`<div class="seg pal" role="group" aria-label="Palestra">${PAL().map(k=>`<button type="button" class="btn" data-a="pal" data-g="${esc(k)}" aria-pressed="${k===g}">${esc(k)}</button>`).join('')}</div>`;
-const dettFine=s=>{const g=s.ginocchia||{},ds=x=>(g[x]?.d??'–')+'/'+(g[x]?.s??'–');
-  return `<p>${s.durataMin?'Pesi '+esc(s.durataMin)+' min (dalla prima all’ultima ✓) · ':''}Tapis roulant ${esc(S(s.cardioMin)||'–')} min, pendenza ${esc(S(s.pendenza)||'–')}, velocità ${esc(S(s.velocita)||'–')}, kcal ${esc(S(s.kcal)||'–')}</p>
-    <p>Ginocchia D/S: ${typeof s.ginocchia==='string'?esc(s.ginocchia):`prima ${esc(ds('prima'))}, durante ${esc(ds('durante'))}, dopo ${esc(ds('dopo'))}`}</p>
-    ${S(s.fatica)?`<p>Fatica: ${esc(s.fatica)}</p>`:''}${S(s.motivo)?`<p>Incompleta: ${esc(s.motivo)}</p>`:''}`};
+const dettFine=s=>`<p>${s.durataMin?'Pesi '+esc(s.durataMin)+' min (dalla prima all’ultima ✓) · ':''}Tapis roulant ${esc(S(s.cardioMin)||'–')} min, pendenza ${esc(S(s.pendenza)||'–')}, velocità ${esc(S(s.velocita)||'–')}, kcal ${esc(S(s.kcal)||'–')}</p>
+    ${S(s.fatica)?`<p>Fatica: ${esc(s.fatica)}</p>`:''}${S(s.motivo)?`<p>Incompleta: ${esc(s.motivo)}</p>`:''}`;
 /* la conferma di salvataggio va vista per intero, sopra la barra del timer */
 function mostraConferma(){
   const a=$('view').querySelector('[data-a=salvaOk]')?.closest('.acts');if(!a)return;
@@ -357,7 +343,6 @@ function mostraConferma(){
 function pulsanteSalva(){
   $('view').querySelectorAll('[data-a=salva],[data-a=salvaOk]').forEach(b=>{b.dataset.t=b.dataset.t||b.textContent;b.disabled=salvo===sel;b.textContent=b.disabled?'Salvo…':b.dataset.t});
 }
-const ginDaFare=f=>['durante','dopo'].some(k=>!S(f[k+'D'])||!S(f[k+'S']));
 /* workout già fatto in questo giro: resta compilato, in sola lettura, finché non passi al giro nuovo */
 function renderFatto(d,s){
   const nx=scheda.sedute.some(w=>!fatta(w.id))?prossima():null;
@@ -384,14 +369,13 @@ function renderSeduta(){
   const c=confSalva?conta():null;
   $('view').innerHTML=`<section>${p.edit?`<div class="box mattino"><p><b>Stai correggendo</b> ${esc(s.etichetta)} del ${esc(dataBreve(p.edit.data))} (${esc(nomeGiro(p.edit.giro).toLowerCase())}).</p>${btn('annullaEdit','Annulla la correzione')}</div>`:''}
     <div class="dove">${scegliPal(palDi(sel))}<input id="dataSed" type="date" aria-label="Data della seduta" value="${esc(dataSed(p))}"></div>
-    <div class="intg"><div class="th"><h2>${esc(s.etichetta)}<span class="sub">${esc(s.nome)}</span></h2></div>${boxGinocchia(f)}</div>
+    <div class="th"><h2>${esc(s.etichetta)}<span class="sub">${esc(s.nome)}</span></h2></div>
     <div class="exs">${s.esercizi.map(e=>cardEs(e,s,H)).join('')}</div>
     <div class="fine"><details class="box" data-k="fine"${aperti.has('fine')?' open':''}><summary>Tapis roulant<span class="sub" id="fineR">${esc(riassFine(f))}</span></summary>
         <p class="reg">Previsto: ${esc(s.cardio)}</p>
         <div class="fgrid">${fld('cardioMin','Minuti','numeric')}${fld('pendenza','Pendenza %','decimal')}${fld('velocita','km/h','decimal')}${fld('kcal','kcal (stima)','numeric')}</div>
         <label>Note fatica<input id="f-fatica" data-fine="fatica" value="${esc(f.fatica)}" autocomplete="off"></label></details>
       ${dueInt?'<p class="allerta">Anche l’ultimo cardio era di quelli più impegnativi: niente due intensi di fila, oggi tienilo leggero.</p>':''}
-      <button type="button" class="btn" id="ginB" data-a="gin"${ginDaFare(f)?'':' hidden'}>Ginocchia: da compilare</button>
       ${c?`<div class="box mattino"><p><b>${c.fatte} serie su ${c.prev}.</b> ${c.saltati.length?'Incompleti: '+esc(c.saltati.join(', '))+'. ':''}${c.noRep?pl(c.noRep,'serie','serie')+' senza ripetizioni. ':''}${c.noRir?pl(c.noRir,'serie','serie')+' senza RIR. ':''}${c.noPeso?pl(c.noPeso,'serie','serie')+' senza peso. ':''}${c.soloPeso?pl(c.soloPeso,'serie ha','serie hanno')+' dati senza ✓, fuori dal conteggio. ':''}</p>${c.noCardio?'<p><b>Minuti di tapis roulant non scritti.</b> Se non l’hai fatto, scrivi 0.</p>':''}
         ${c.saltati.length?`<label>Motivo, se vuoi<input id="f-motivo" data-fine="motivo" value="${esc(f.motivo)}" autocomplete="off"></label>`:''}${c.vecchia?`<p><b>Questo workout è iniziato il ${esc(dataBreve(c.vecchia))}.</b> Con quale data lo salvo?</p>`:''}<div class="acts">${c.vecchia?btn('salvaOk','Oggi, '+esc(dataBreve(oggi())),'primary',`data-d="${oggi()}"`)+btn('salvaOk',esc(dataBreve(c.vecchia)),'primary',`data-d="${esc(c.vecchia)}"`):btn('salvaOk','Salva così','primary')}${btn('salvaNo','Torno a completare')}</div></div>`
       :btn('salva',p.edit?'Salva la correzione':'Salva seduta','primary')}
@@ -404,17 +388,15 @@ function renderSeduta(){
 
 /* ---------- storico ---------- */
 function blocco(s){
-  const sc=sedScheda(s.seduta),cl=t=>S(t).replace(/\|/g,'/').replace(/\s*\n\s*/g,' ')||'–',g=s.ginocchia||{};
+  const sc=sedScheda(s.seduta),cl=t=>S(t).replace(/\|/g,'/').replace(/\s*\n\s*/g,' ')||'–';
   const r=(s.esercizi||[]).map(e=>{const p=e.prescritto||{},l=allen(e),ps=l.map(x=>mostraPeso(x,e)),j=k=>l.map(x=>cl(x[k])).join(' ');
     return `| ${cl(e.nome)}${S(e.regolazioni)?' ('+cl(e.regolazioni)+')':''} | ${p.serie?cl(p.serie+' × '+p.rep):'–'} | ${cl(p.rir)} | ${cl(p.recupero)} | ${l.length?cl(ps.every(x=>x===ps[0])?ps[0]:ps.join(' / ')):'–'} | ${l.length?j('rep'):e.saltato?'saltato: '+cl(e.saltato):'–'} | ${l.length?j('rir'):'–'} |`});
-  const ds=k=>(g[k]?.d??'–')+'/'+(g[k]?.s??'–');
   const note=(s.esercizi||[]).filter(e=>S(e.nota)).map(e=>cl(e.nome)+': '+cl(e.nota)).join(' · ');
   return [`### ${lab(s.seduta)}${sc?' — '+sc.nome:''} — ${pOf(s)} — ${s.data} (${nomeGiro(s.giro).toLowerCase()})`,'',
    '| Esercizio | Serie × rep | RIR target | Rec. | Peso | Rep fatte | RIR<br>reale |','|---|---|---|---|---|---|---|',...r,'',
    ...(note?['**Note esercizi:** '+note,'']:[]),
    `**Pesi:** ${s.durataMin??'–'} min · **Cardio:** ${cl(s.cardioMin)} min · **pendenza / velocità / kcal:** ${cl(s.pendenza)} / ${cl(s.velocita)} / ${cl(s.kcal)}`,'',
    `**Note fatica:** ${cl(s.fatica)}`,'',
-   typeof s.ginocchia==='string'?`**Ginocchia:** ${cl(s.ginocchia)}`:`**Ginocchia D/S (0–10):** prima ${ds('prima')} · durante ${ds('durante')} · dopo ${ds('dopo')} · gonfiore ${cl(g.gonfiore?.d)}/${cl(g.gonfiore?.s)}${S(g.note)?' · '+cl(g.note):''}`,
    ...(S(s.motivo)?['',`**Seduta incompleta:** ${cl(s.motivo)}`]:[]),''].join('\n');
 }
 const nSerie=s=>(s.esercizi||[]).reduce((n,e)=>n+allen(e).length,0);
@@ -459,8 +441,7 @@ function vStat(){
    <h3>Carichi per esercizio</h3>
    <div class="fgrid sel"><label>Palestra<select id="stPal">${PAL().map(k=>`<option${k===statP?' selected':''}>${esc(k)}</option>`).join('')}</select></label><label>Esercizio<select id="stEs">${[...nomi].map(([k,n])=>`<option value="${esc(k)}"${k===statEs?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
    <label>Workout<select id="stW"><option value="">Tutti</option>${scheda.sedute.map(w=>`<option value="${w.id}"${w.id===statW?' selected':''}>${esc(w.etichetta)}</option>`).join('')}</select></label></div>
-   <div id="stCarichi">${vCarichi()}</div>
-   <h3>Ginocchia, dolore 0–10 (destro/sinistro)</h3>${vGin()}`;
+   <div id="stCarichi">${vCarichi()}</div>`;
 }
 let punti=[];
 function vCarichi(){
@@ -484,12 +465,6 @@ function disegna(){
    +`<text x="40" y="164">${esc(dataBreve(punti[0].d))}</text><text x="${w-10}" y="164" text-anchor="end">${esc(dataBreve(punti.at(-1).d))}</text>`;
   const c=[...g.querySelectorAll('circle')];
   g.onpointermove=g.onpointerdown=e=>{const x=e.clientX-g.getBoundingClientRect().left;let k=0;punti.forEach((_,i)=>{if(Math.abs(X(i)-x)<Math.abs(X(k)-x))k=i});c.forEach((q,i)=>q.setAttribute('r',i===k?8:5));$('grafT').textContent=punti[k].t};
-}
-function vGin(){
-  const l=recenti().filter(s=>s.ginocchia&&typeof s.ginocchia==='object'&&FASI.some(([k])=>s.ginocchia[k]?.d!=null||s.ginocchia[k]?.s!=null)).slice(0,24);
-  if(!l.length)return '<p class="empty">Ancora nessuna annotazione.</p>';
-  const c=(s,k)=>(s.ginocchia[k]?.d??'–')+'/'+(s.ginocchia[k]?.s??'–');
-  return `<table class="cen"><thead><tr><th>Seduta</th><th>Prima</th><th>Dur.</th><th>Dopo</th></tr></thead><tbody>${l.map(s=>`<tr><td>${esc(dataBreve(s.data))} ${esc(lab(s.seduta).replace('Workout ',''))}</td>${FASI.map(([k])=>`<td>${esc(c(s,k))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 
 /* ---------- backup ed esportazione ---------- */
@@ -643,7 +618,7 @@ function renderScheda(){
   const gruppo=(k,t,s,h)=>box(k,t,h,s).replace('class="box"','class="box gruppo"');
   const tec=new Map();scheda.sedute.forEach(w=>w.esercizi.forEach(e=>tec.has(e.tecnica)||tec.set(e.tecnica,e.nome)));
   const v=(g,f)=>scheda.sedute.flatMap(w=>w.esercizi).filter(e=>!g||e.gruppo===g).reduce((a,e)=>a+serieDi(e,f),0);
-  const ff=cfg.fase,le=recenti().filter(s=>s.seduta==='S1'||s.seduta==='S3').slice(0,3),g=(s,k)=>(s.ginocchia?.[k]?.d??'–')+'/'+(s.ginocchia?.[k]?.s??'–');
+  const ff=cfg.fase;
   const nuovi=[...new Map(scheda.sedute.flatMap(w=>w.esercizi).filter(e=>e.nuovo).map(e=>[kx(e),e])).values()];
   $('view').innerHTML=`<section class="pag"><h2>Scheda e metodo</h2><p class="reg">${esc(scheda.nome)}. Versione ${esc(scheda.versione)}.</p>
    ${gruppo('g-reg','Regole e tecnica','come allenarsi',`
@@ -653,8 +628,7 @@ function renderScheda(){
    ${box('m-rir','RIR per giro',`<table class="cen"><thead><tr><th>Giro</th><th>Multi</th><th>RDL</th><th>Isol.</th><th>Leg ext.</th></tr></thead><tbody>${scheda.rirProgressione.map(r=>`<tr${r===rigaRir(cfg.giro)?' class="ora"':''}><td>${esc(r.giro)}${String(r.giro)===String(nGiri())?' e oltre':''}</td><td>${esc(r.multi)}</td><td>${esc(r.rdl)}</td><td>${esc(r.iso)}</td><td>${esc(r.legext)}</td></tr>`).join('')}</tbody></table><p>${esc(scheda.rirNota)}</p>`)}
    ${box('m-vol','Volume per gruppo',`<table class="cen"><thead><tr><th>Serie per giro</th><th>Inizio</th><th>Interm.</th><th>Obiett.</th></tr></thead><tbody>${scheda.gruppi.map(x=>`<tr><td>${esc(x)}</td>${[2,3,4].map(f=>`<td>${v(x,f)}</td>`).join('')}</tr>`).join('')}<tr class="ora"><td>Totale</td>${[2,3,4].map(f=>`<td>${v(null,f)}</td>`).join('')}</tr></tbody></table><p>Intermedia e obiettivo dipendono solo dalla Leg Extension e sono facoltative.</p>`,volume(ff)+' serie')}
    ${box('m-nuovi','Esercizi nuovi: RIR '+esc(scheda.rirNuovi),`<p>Tieni questo margine nelle prime esposizioni. Quando ti senti sicuro togli la spunta: da lì vale il RIR del giro.</p>${nuovi.map(e=>`<label class="chk"><input type="checkbox" data-nuovo="${esc(kx(e))}"${nuovoAttivo(e)?' checked':''}> ${esc(e.nome)}</label>`).join('')}`)}
-   ${box('m-leg','Leg Extension: volume',`<p>Oggi 2 workout da <b>${ff} serie</b>, ${ff*2} per giro. Si può passare da 2 a 3 e poi a 4 serie solo se le ginocchia hanno risposto bene e le indicazioni cliniche lo consentono, senza alzare insieme il carico.</p>
-     ${le.length?`<p><b>Ultime risposte (dolore dopo, destro/sinistro)</b><br>${le.map(s=>esc(dataBreve(s.data))+': '+esc(g(s,'dopo'))).join('<br>')}</p>`:'<p>Non ci sono ancora sedute registrate con Leg Extension: nessuna base per decidere un aumento.</p>'}
+   ${box('m-leg','Leg Extension: volume',`<p>Oggi 2 workout da <b>${ff} serie</b>, ${ff*2} per giro. Si può passare da 2 a 3 e poi a 4 serie solo se la tolleri bene e le indicazioni cliniche lo consentono, senza alzare insieme il carico.</p>
      <label>Tolleranza osservata o conferma ricevuta<input id="faseNota" autocomplete="off" value="${esc(confFase?.nota)}"></label>
      <div class="acts">${ff<4?btn('fase',confFase?.f===ff+1?`Conferma: ${ff+1} serie in A e C`:`Passa a ${ff+1} serie`,'',`data-f="${ff+1}"`):''}${ff>2?btn('fase',confFase?.f===ff-1?`Conferma: ${ff-1} serie in A e C`:`Torna a ${ff-1} serie`,'',`data-f="${ff-1}"`):''}</div>
      ${cfg.fasi.length?`<p class="reg">${cfg.fasi.map(x=>esc(dataBreve(x.data))+': '+esc(x.fase)+' serie. '+esc(x.nota)).join('<br>')}</p>`:''}`,ff+' serie')}`)}
@@ -677,6 +651,8 @@ function vImpostazioni(){
     <p class="reg"><b>Versione dell’app: ${esc(VERSIONE)}</b></p>`;
 }
 function aggiornaBozza(){
+  /* campi delle ginocchia rimasti in un workout iniziato prima della versione 14: senza questo sembrerebbe ancora in corso */
+  Object.values(bozza.per).forEach(p=>Object.keys(p.fine||{}).forEach(k=>{if(/^(prima|durante|dopo|mattino|gonfiore)[DS]$|^gin(Note|occhia)$/.test(k))delete p.fine[k]}));
   if(bozza.v===4)return;
   if(bozza.v!==3)scheda.sedute.forEach(w=>{const p=bozza.per[w.id];if(p)w.esercizi.forEach(e=>{const u=p.extra?.[e.id]?.unita??e.unita;if(p.extra?.[e.id])delete p.extra[e.id].unita;
     if(u==='lato')(p.ex?.[e.id]||[]).forEach(r=>{if(S(r.peso)&&!LATO.test(r.peso))r.peso=S(r.peso)+'xL'})})});
@@ -696,7 +672,7 @@ function toast(msg,fn,ms){
   undo=fn||null;$('toastMsg').textContent=msg;$('toastUndo').hidden=!fn;
   $('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),ms||6000);
 }
-function vaiA(id){sel=id;rifai=null;unApri=regApri=null;panEs={};confSalva=false;cardSt={};fb=null;aperti.delete('gin');aperti.delete('fine');if(sedScheda(id))bozza.sel=id;persisti();render();window.scrollTo(0,0)}
+function vaiA(id){sel=id;rifai=null;unApri=regApri=null;panEs={};confSalva=false;cardSt={};fb=null;aperti.delete('fine');if(sedScheda(id))bozza.sel=id;persisti();render();window.scrollTo(0,0)}
 
 /* ---------- recupero: prima il minimo, poi il massimo ---------- */
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+pad(s%60)};
@@ -788,10 +764,10 @@ async function salvaSeduta(){
     const x=p.extra[e.id]||{},un=unitaDi(e),rq=old?null:regDi(e,H),prima=old?.esercizi?.find(q=>q.esId===e.id);
     const serie=righe(e).filter(fattaR).map(r=>({tipo:isAvv(r)?'avvicinamento':'allenante',peso:S(r.peso)||null,pesoNum:num(r.peso),rep:intero(r.rep)??(S(r.rep)||null),rir:intero(r.rir)??(S(r.rir)||null)}));
     return{esId:e.id,chiave:e.chiave,nome:e.nome,regolazioni:S(x.reg)||(rq?.mia?rq.t:null),unita:un,prescritto:prima?.prescritto?(pOf(old)===g?prima.prescritto:{...prima.prescritto,regolazioni:e.regolazioni||null}):{serie:serieDi(e),rep:e.rep,rir:rirDi(e),recupero:e.recupero,regolazioni:e.regolazioni||null},serie,saltato:serie.some(q=>q.tipo==='allenante')?null:S(x.salto)||'non eseguito',nota:S(x.nota)||null}});
-  const gi=k=>({d:intero(f[k+'D']),s:intero(f[k+'S'])});
   const doc={id:old?.id||p.id||(p.id=nid()),versione:2,schedaVersione:old?.schedaVersione||scheda.versione,palestra:g,data:dataSed(p),seduta:chi,giro:old?String(old.giro):String(cfg.giro),mesociclo:old?meso(old):cfg.mesociclo,inizioGiro:old?old.inizioGiro??null:cfg.inizio,faseLegExt:old?old.faseLegExt??null:cfg.fase,
     esercizi,cardioMin:S(f.cardioMin)||null,pendenza:S(f.pendenza)||null,velocita:S(f.velocita)||null,kcal:S(f.kcal)||null,fatica:S(f.fatica)||null,motivo:S(f.motivo)||null,
-    ginocchia:{prima:gi('prima'),durante:gi('durante'),dopo:gi('dopo'),mattino:gi('mattino'),gonfiore:{d:f.gonfioreD||null,s:f.gonfioreS||null},note:S(f.ginNote??f.ginocchia)||null},
+    /* ginocchia: non si registra più; una seduta vecchia corretta tiene quello che aveva */
+    ginocchia:old?.ginocchia??null,
     durataMin:old?old.durataMin??null:durata(p),salvatoIl:old?.salvatoIl||new Date().toISOString(),...(old?{correttoIl:new Date().toISOString()}:{})};
   persisti();salvo=chi;pulsanteSalva();
   try{await scriviSeduta(doc)}catch(e){toast('Non sono riuscito a salvare. I dati restano sul telefono: riprova tra poco.');return}finally{salvo=false;pulsanteSalva()}
@@ -804,9 +780,7 @@ async function salvaSeduta(){
 }
 function correggi(d){
   if(bozzaPiena(bozza.per[d.seduta])){toast('Hai '+lab(d.seduta)+' in corso: salvalo o svuota i campi prima di correggere questa seduta.');return}
-  const g=d.ginocchia&&typeof d.ginocchia==='object'?d.ginocchia:{},f={cardioMin:S(d.cardioMin),pendenza:S(d.pendenza),velocita:S(d.velocita),kcal:S(d.kcal),fatica:S(d.fatica),motivo:S(d.motivo),ginNote:typeof d.ginocchia==='string'?d.ginocchia:S(g.note),gonfioreD:g.gonfiore?.d||'',gonfioreS:g.gonfiore?.s||''};
-  /* 'mattino' non si chiede più, ma se una seduta vecchia ce l'ha non va perso */
-  [...FASI,['mattino']].forEach(([k])=>{f[k+'D']=S(g[k]?.d);f[k+'S']=S(g[k]?.s)});
+  const f={cardioMin:S(d.cardioMin),pendenza:S(d.pendenza),velocita:S(d.velocita),kcal:S(d.kcal),fatica:S(d.fatica),motivo:S(d.motivo)};
   const p={ex:{},extra:{},fine:f,data:d.data,pal:pOf(d),edit:JSON.parse(JSON.stringify(d))};
   sedScheda(d.seduta,p.pal).esercizi.forEach(e=>{const x=(d.esercizi||[]).find(q=>q.esId?q.esId===e.id:kx(q)===kx(e));if(!x)return;
     p.ex[e.id]=(x.serie||[]).map(r=>({...riga(isAvv(r)?'avvicinamento':''),peso:S(r.peso),rep:S(r.rep),rir:S(r.rir),ok:true}));
@@ -822,7 +796,7 @@ $('view').addEventListener('input',e=>{
   if(t.id==='dataSed'){perSed(sel).data=t.value||null;persisti();return}
   if(t.id==='faseNota'){if(confFase)confFase.nota=t.value;return}
   if(d.gh){if(ghForm)ghForm[d.gh]=t.value;return}
-  if(d.fine){const f=perSed(sel).fine;f[d.fine]=t.value;persisti();if($('ginR')){$('ginR').textContent=riassGin(f);$('ginAv').hidden=!segnali(f)}if($('ginB'))$('ginB').hidden=!ginDaFare(f);if($('fineR'))$('fineR').textContent=riassFine(f);return}
+  if(d.fine){const f=perSed(sel).fine;f[d.fine]=t.value;persisti();if($('fineR'))$('fineR').textContent=riassFine(f);return}
   const [card,es]=esDi(t);if(!es)return;
   if(d.c){const r=righe(es)[+d.i];if(r){r[d.c]=t.value;if(d.c==='peso'){togliSug(t,r);fissaUnita(es);aggProposte(card,es)}if(d.c==='rep'&&r.cop){delete r.cop;t.classList.remove('cop')}persisti()}}
   else if(d.x){if(d.x==='reg'){if(/[\r\n]/.test(t.value))t.value=t.value.replace(/[\r\n]+/g,' ');cresci(t)}const p=perSed(sel);(p.extra[es.id]||(p.extra[es.id]={}))[d.x]=t.value;persisti();
@@ -883,7 +857,6 @@ $('view').addEventListener('click',async e=>{
     persisti();return tieni();
   }
   const id=b.dataset.id,doc=sedute.find(x=>x.id===id);
-  if(a==='gin'){const d=$('view').querySelector('[data-k=gin]');aperti.add('gin');d.open=true;return window.scrollBy(0,d.getBoundingClientRect().top-$('tabs').getBoundingClientRect().height-6)}
   if(a==='salva'){const c=conta();if(!c.fatte)return toast('Non salvo: nessuna serie con ✓ o con le ripetizioni.');
     if(c.saltati.length||c.noRep||c.noRir||c.noPeso||c.soloPeso||c.noCardio||c.vecchia){confSalva=true;tieni();return mostraConferma()}return salvaSeduta()}
   if(a==='salvaOk'){if(b.dataset.d){perSed(sel).data=b.dataset.d;persisti()}return salvaSeduta()}
