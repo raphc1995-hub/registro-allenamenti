@@ -6,6 +6,7 @@ Togliere una novità non tocca i dati sul telefono.
 
 | Versione | Cosa cambia |
 |---|---|
+| **16 · Voce** | Facoltativa, spenta all'inizio: durante il recupero una voce dice «puoi partire», «ancora 15 secondi» e «si riparte». Si accende in Impostazioni. |
 | **15 · Suonerie più calde** | Suoni rifatti, più bassi e con un po' di eco: Pianoforte, Marimba, Arpa, Campana, Vibrafono. Tolte Squillo, Sveglia, Campanelle e Carillon. Resta la Classica. |
 | **14 · Senza ginocchia** | Tolto tutto ciò che riguarda le ginocchia: riquadro nel workout, promemoria, tabella nelle Statistiche, riga nello Storico e in Obsidian. |
 | **13 · Backup su GitHub** | Facoltativo, spento all'inizio: in Impostazioni si collega un deposito GitHub privato e l'app ci copia da sola scheda e sedute dopo ogni modifica. |
