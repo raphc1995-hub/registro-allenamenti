@@ -18,7 +18,7 @@ const kx=e=>e.chiave||('n:'+S(e.nome).toLowerCase());
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
 
 /* nome della versione: elenco e descrizioni in VERSIONI.md */
-const VERSIONE='14 · Senza ginocchia';
+const VERSIONE='15 · Suonerie più calde';
 const LS='allenamenti-v1',LB='allenamenti-bozza-v1',LT='allenamenti-timer-v1',LK='allenamenti-backup-v1',LU='allenamenti-suono-v1',LP='allenamenti-palestra-v1',LSC='allenamenti-scheda-v1',LST='allenamenti-storico-v1',LX='allenamenti-da-copiare-v1',LC='allenamenti-copia-v1',LI='allenamenti-impostazioni-v1',LG='allenamenti-github-v1';
 const CFG0={giro:'1',inizio:null,mesociclo:1,inizioBlocco:null,fase:2,fasi:[],abituati:{}};
 const normCfg=x=>({...CFG0,...x,giro:String(x?.giro??'1'),mesociclo:+x?.mesociclo||1,fase:[2,3,4].includes(+x?.fase)?+x.fase:2,fasi:Array.isArray(x?.fasi)?x.fasi:[],abituati:x?.abituati||{}});
@@ -678,17 +678,19 @@ function vaiA(id){sel=id;rifai=null;unApri=regApri=null;panEs={};confSalva=false
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+pad(s%60)};
 const vibra=p=>{try{if(imp.vibra)navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 /* suono: programmato nell'orologio audio, così parte puntuale anche se la pagina rallenta. Un tono al minimo, più toni alla fine. */
-/* ogni suono: [frequenza, inizio, durata] in secondi. Niente file: li genera il telefono. */
+/* ogni suono: [frequenza, inizio, durata] in secondi. Niente file: li genera il telefono.
+   arm: i suoni che si sommano alla nota, [multiplo, forza, durata relativa]: danno il timbro dello strumento e si spengono piano. */
 const SUONI={
   classica:{nome:'Classica',onda:'triangle',picco:.9,min:[[880,0,.25]],fine:[[1047,0,.2],[1047,.28,.2],[1397,.56,.5]]},
-  squillo:{nome:'Squillo',onda:'triangle',picco:.9,min:[[1319,0,.2]],fine:[[2093,0,.12],[1568,.14,.12],[2093,.28,.12],[1568,.42,.12],[2093,.56,.4]]},
-  sveglia:{nome:'Sveglia',onda:'square',picco:.45,min:[[1568,0,.15]],fine:[[2093,0,.12],[2093,.18,.12],[2093,.36,.12],[2093,.72,.12],[2093,.9,.12],[2093,1.08,.12]]},
-  /* questi tre si spengono piano, come uno strumento. arm: [multiplo, forza] dei suoni che si sommano alla nota */
-  campanelle:{nome:'Campanelle',onda:'sine',picco:.6,arm:[[1,1],[2.76,.3]],min:[[1568,0,.9]],fine:[[2093,0,.9],[1568,.3,.9],[1319,.6,.9],[2093,.9,1.3]]},
-  marimba:{nome:'Marimba',onda:'sine',picco:.75,arm:[[1,1],[4,.18]],min:[[1047,0,.4],[1319,.14,.4]],fine:[[1047,0,.4],[1319,.14,.4],[1568,.28,.4],[2093,.42,.5],[1568,.7,.4],[2093,.84,.7]]},
-  carillon:{nome:'Carillon',onda:'triangle',picco:.55,arm:[[1,1],[2,.35]],min:[[1568,0,.7]],fine:[[1319,0,.7],[1568,.22,.7],[2093,.44,.7],[1976,.66,.7],[1568,.88,.7],[2093,1.1,1.3]]}};
+  piano:{nome:'Pianoforte',onda:'sine',picco:.36,arm:[[1,1,1],[2,.5,.7],[3,.28,.5],[4,.14,.4],[5,.07,.3]],min:[[523,0,1],[784,.02,1]],fine:[[523,0,1.2],[659,.2,1.2],[784,.4,1.2],[1047,.6,1.8]]},
+  marimba:{nome:'Marimba',onda:'sine',picco:.7,arm:[[1,1,1],[3.93,.22,.35],[9.2,.05,.15]],min:[[523,0,.5],[659,.15,.6]],fine:[[523,0,.5],[659,.15,.5],[784,.3,.5],[1047,.45,.6],[784,.75,.5],[1047,.9,.9]]},
+  arpa:{nome:'Arpa',onda:'triangle',picco:.42,arm:[[1,1,1],[2,.35,.6],[3,.12,.4]],min:[[587,0,.9],[880,.1,1]],fine:[[440,0,1],[523,.1,1],[587,.2,1],[659,.3,1],[784,.4,1],[880,.5,1],[1047,.6,1.8]]},
+  campana:{nome:'Campana',onda:'sine',picco:.45,arm:[[1,1,1],[2,.55,.8],[2.4,.3,.6],[3,.22,.5],[4.2,.12,.3]],min:[[523,0,1]],fine:[[523,0,2.2],[523,1,2.4]]},
+  vibrafono:{nome:'Vibrafono',onda:'sine',picco:.26,arm:[[1,1,1],[1.004,.5,1],[4,.2,.4]],min:[[698,0,1]],fine:[[698,0,1.4],[880,.25,1.4],[1047,.5,1.4],[880,.9,1.8],[698,.92,1.8]]}};
+/* suonerie tolte nella versione 15: chi le aveva scelte passa a quella più simile */
+const SUONI_EX={campanelle:'campana',carillon:'piano'};
 /* impostazioni di questo telefono: non entrano nel backup. Un valore mancante o sconosciuto torna a quello normale. */
-const imp=(x=>({suoneria:Object.hasOwn(SUONI,x?.suoneria)?x.suoneria:'classica',vibra:x?.vibra!==false,schermo:x?.schermo===true,volume:x?.volume==='basso'?'basso':'normale'}))(leggiLS(LI));
+const imp=(x=>({suoneria:Object.hasOwn(SUONI,x?.suoneria)?x.suoneria:Object.hasOwn(SUONI_EX,x?.suoneria)?SUONI_EX[x.suoneria]:'classica',vibra:x?.vibra!==false,schermo:x?.schermo===true,volume:x?.volume==='basso'?'basso':'normale'}))(leggiLS(LI));
 const salvaImp=()=>scriviLS(LI,imp);
 let AC=null,note=[],prove=[],giroProva=0,veglia=null,inVolo=false,suono=leggiLS(LU)!==0;
 function audio(){
@@ -697,12 +699,21 @@ function audio(){
     if(AC.state!=='running')AC.resume().catch(()=>{})}catch(e){return null}
   return AC;
 }
+/* un po' di eco e meno frequenze acute: senza, le note sembrano un vecchio videogioco */
+function uscita(ac){
+  if(ac.uscita)return ac.uscita;
+  try{
+    const f=ac.createBiquadFilter(),c=ac.createConvolver(),w=ac.createGain(),n=Math.round(ac.sampleRate*1.1),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3;
+    f.type='lowpass';f.frequency.value=3800;c.buffer=b;w.gain.value=.22;f.connect(ac.destination);f.connect(c).connect(w).connect(ac.destination);return ac.uscita=f;
+  }catch(e){return ac.uscita=ac.destination}
+}
 function suona(t,note,s,lista){
-  const forza=s.picco*(imp.volume==='basso'?.25:1);
-  note.forEach(([hz,da,dur])=>(s.arm||[[1,1]]).forEach(([m,v])=>{const o=AC.createOscillator(),g=AC.createGain(),q=t+da,f=forza*v;o.type=s.onda;o.frequency.value=hz*m;
-    g.gain.setValueAtTime(0,q);g.gain.linearRampToValueAtTime(f,q+(s.arm?.005:.015));
-    if(s.arm)g.gain.exponentialRampToValueAtTime(f/100,q+dur);else{g.gain.setValueAtTime(f,q+dur-.05);g.gain.linearRampToValueAtTime(0,q+dur)}
-    o.connect(g).connect(AC.destination);o.start(q);o.stop(q+dur+.02);lista.push(o)}));
+  const forza=s.picco*(imp.volume==='basso'?.25:1),fuori=s.arm?uscita(AC):AC.destination;
+  note.forEach(([hz,da,dur])=>(s.arm||[[1,1,1]]).forEach(([m,v,k])=>{const o=AC.createOscillator(),g=AC.createGain(),q=t+da,f=forza*v,z=dur*k;o.type=s.onda;o.frequency.value=hz*m;
+    g.gain.setValueAtTime(0,q);g.gain.linearRampToValueAtTime(f,q+(s.arm?.008:.015));
+    if(s.arm)g.gain.exponentialRampToValueAtTime(f/300,q+z);else{g.gain.setValueAtTime(f,q+dur-.05);g.gain.linearRampToValueAtTime(0,q+dur)}
+    o.connect(g).connect(fuori);o.start(q);o.stop(q+z+.02);lista.push(o)}));
 }
 const spegni=l=>l.forEach(o=>{try{o.stop();o.disconnect()}catch(e){}});
 const zitto=()=>{spegni(note);note=[]};
