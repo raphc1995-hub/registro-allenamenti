@@ -1,7 +1,7 @@
 /* Copia dei file dell'app, per usarla senza rete. Un file nuovo del sito va aggiunto a FILE.
    Non serve un numero di versione: a ogni apertura confronta i file col sito e, se sono cambiati, li sostituisce tutti insieme. */
 const APP='allenamenti-app',FONT='allenamenti-font';
-const FILE=['index.html','app.js','manifest.webmanifest','icone/icona-180.png','icone/icona-192.png','icone/icona-512.png'];
+const FILE=['index.html','app.js','manifest.webmanifest','icone/icona-180.png','icone/icona-192.png','icone/icona-512.png','voce/minimo.mp3','voce/quindici.mp3','voce/riparti.mp3'];
 const url=f=>new URL(f,self.registration.scope).href;
 const CSS='https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap';
 

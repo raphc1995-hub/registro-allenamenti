@@ -644,7 +644,7 @@ function vImpostazioni(){
     <div class="seg" role="group" aria-label="Suoneria del timer">${Object.entries(SUONI).map(([k,s])=>`<button type="button" class="btn" data-a="suoneria" data-s="${k}" aria-pressed="${imp.suoneria===k}">${s.nome}</button>`).join('')}</div>
     <div class="volu"><b>Volume</b><div class="seg" role="group" aria-label="Volume della suoneria">${[['basso','Basso'],['normale','Normale']].map(([k,n])=>`<button type="button" class="btn" data-a="volume" data-s="${k}" aria-pressed="${imp.volume===k}">${n}</button>`).join('')}</div></div>
     ${suono?'':`<div class="box mattino"><p>Il suono del timer è spento.</p><div class="acts">${btn('suonoSi','Riaccendi il suono','primary')}</div></div>`}
-    ${riga('voce',parla,'Voce','Oltre alla suoneria, dice «puoi partire», «ancora 15 secondi» e «si riparte».','Questo telefono non ha una voce che l’app può usare.')}
+    ${riga('voce',true,'Voce','Oltre alla suoneria, dice «puoi partire», «ancora 15 secondi» e «si riparte».')}
     ${riga('vibra','vibrate' in navigator,'Vibrazione','Al recupero minimo e alla fine.','Questo telefono non permette all’app di vibrare.')}
     ${riga('schermo','wakeLock' in navigator,'Schermo acceso per tutto l’allenamento','Dalla prima ✓ al salvataggio. Consuma più batteria. Se è spento, lo schermo resta acceso solo durante il recupero.','Questo telefono non lo permette.')}
     <p class="reg">A schermo bloccato o con un’altra app aperta il suono può non partire.</p>
@@ -723,25 +723,17 @@ function provaSuono(){
   const mio=++giroProva;spegni(prove);prove=[];if(!audio())return;
   AC.resume().then(()=>{if(mio!==giroProva||!suono)return;const s=SUONI[imp.suoneria],t=AC.currentTime+.05;suona(t,s.min,s,prove);suona(t+1.1,s.fine,s,prove)}).catch(()=>{});
 }
-/* voce facoltativa: la legge il telefono. Solo voci installate sul telefono, mai quelle che passano da internet. */
-const parla=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
-try{if(parla)speechSynthesis.getVoices()}catch(e){}
-function di(txt){
-  if(!parla||!imp.voce||!suono)return;
-  try{
-    const l=speechSynthesis.getVoices().filter(v=>/^it/i.test(v.lang)),v=l.find(x=>x.localService);if(l.length&&!v)return;
-    const u=new SpeechSynthesisUtterance(txt);u.lang='it-IT';if(v)u.voice=v;u.volume=imp.volume==='basso'?.4:1;speechSynthesis.cancel();speechSynthesis.speak(u);
-  }catch(e){}
+/* voce facoltativa: tre frasi registrate in docs/voce, uguali su ogni telefono e disponibili senza rete. Programmate come le note. */
+let voci=null,vociInArrivo=null;
+function caricaVoce(){
+  if(voci||!AC)return Promise.resolve();
+  return vociInArrivo||(vociInArrivo=Promise.all(['minimo','quindici','riparti'].map(async n=>{const r=await fetch('voce/'+n+'.mp3');if(!r.ok)throw new Error(n);const b=await r.arrayBuffer();return[n,await new Promise((si,no)=>{const q=AC.decodeAudioData(b,si,no);if(q&&q.catch)q.catch(no)})]}))
+    .then(l=>{voci=Object.fromEntries(l)}).catch(()=>{}).then(()=>{vociInArrivo=null}));
 }
-const zittaVoce=()=>{try{if(parla)speechSynthesis.cancel()}catch(e){}};
-/* le frasi arrivano dopo la suoneria, per non coprirsi. Una frase in ritardo di oltre 2 secondi (app rimasta dietro) si salta. */
-let voceUlt=0;
-function annuncia(o){
-  const da=voceUlt||o;voceUlt=o;if(!imp.voce)return;
-  const s=SUONI[imp.suoneria],lun=l=>Math.max(...l.map(n=>n[1]))*1000+700;
-  const x=[[T.max-15000,'Ancora 15 secondi'],[T.max+lun(s.fine),'Si riparte']];
-  if(T.max-T.min>=2e4)x.push([T.min+lun(s.min),'Recupero minimo finito, puoi partire']);
-  const f=x.find(([q])=>q>da&&q<=o&&o-q<2000);if(f)di(f[1]);
+function di(t,n,lista){const o=AC.createBufferSource(),g=AC.createGain();o.buffer=voci[n];g.gain.value=imp.volume==='basso'?.35:1;o.connect(g).connect(AC.destination);o.start(t);lista.push(o)}
+function provaVoce(){
+  const mio=++giroProva;spegni(prove);prove=[];if(!audio())return;
+  AC.resume().then(caricaVoce).then(()=>{if(mio!==giroProva||!suono||!imp.voce)return;if(!voci)return toast('Non riesco a caricare la voce: riprova con la rete.');di(AC.currentTime+.05,'quindici',prove);pianifica()}).catch(()=>{});
 }
 function pianifica(){
   zitto();if(!T||!suono||AC?.state!=='running')return;
@@ -749,6 +741,12 @@ function pianifica(){
   const s=SUONI[imp.suoneria];
   if(a>0&&T.max>T.min)suona(AC.currentTime+a,s.min,s,note);
   if(b>0)suona(AC.currentTime+b,s.fine,s,note);
+  if(!imp.voce)return;
+  if(!voci){caricaVoce().then(()=>{if(voci)pianifica()});return}
+  /* ogni frase parte dopo la suoneria, per non coprirsi */
+  const lun=l=>Math.max(...l.map(n=>n[1]))+.7,x=[[b-15,'quindici'],[b+lun(s.fine),'riparti']];
+  if(T.max-T.min>=2e4)x.push([a+lun(s.min),'minimo']);
+  x.forEach(([q,n])=>{if(q>0)di(AC.currentTime+q,n,note)});
 }
 function iconaSuono(){const b=$('tSuono');b.innerHTML=suono?ICO.suono:ICO.muto;b.setAttribute('aria-pressed',String(suono));b.setAttribute('aria-label',suono?'Suono acceso: tocca per spegnerlo':'Suono spento: tocca per accenderlo')}
 /* schermo acceso durante il recupero e, se lo chiedi nelle impostazioni, per tutto l'allenamento: dalla prima ✓ al salvataggio.
@@ -775,18 +773,17 @@ function aggTimer(){
   $('tT').textContent=f===0?mmss(a):f===1?mmss(b):'+'+mmss(-b);
   $('tN').textContent=T.nome+': '+(f===0?(T.max>T.min?'recupero minimo':'recupero'):f===1?'puoi partire, oppure arriva al massimo':'recupero finito');
   if(f!==T.f){const era=T.f;T.f=f;$('timer').className='on f'+f;if(era!=null&&f)vibra(f===1?[200]:[300,150,300,150,300])}
-  annuncia(o);
   if(o-T.max>6e5)fermaTimer();
 }
 function accendi(){document.body.classList.add('timer');$('timer').className='on';clearInterval(tick);tick=setInterval(aggTimer,250);iconaSuono();audio();pianifica();sveglio();aggTimer()}
-function avviaTimer(es){const o=Date.now();T={min:o+es.recuperoSec*1000,max:o+es.recuperoMax*1000,nome:es.nome,f:null};voceUlt=0;scriviLS(LT,T);accendi()}
-function fermaTimer(){T=null;zitto();zittaVoce();sveglio();scriviLS(LT,null);clearInterval(tick);$('timer').className='';document.body.classList.remove('timer')}
+function avviaTimer(es){const o=Date.now();T={min:o+es.recuperoSec*1000,max:o+es.recuperoMax*1000,nome:es.nome,f:null};scriviLS(LT,T);accendi()}
+function fermaTimer(){T=null;zitto();sveglio();scriviLS(LT,null);clearInterval(tick);$('timer').className='';document.body.classList.remove('timer')}
 /* toast e fondo pagina seguono l'altezza vera della barra */
 new ResizeObserver(()=>{const h=$('timer').offsetHeight;if(h)document.body.style.setProperty('--th',h+'px')}).observe($('timer'));
 $('tStop').addEventListener('click',fermaTimer);
 $('tPiu').addEventListener('click',()=>{if(!T)return;const o=Date.now();if(T.max<o)T.min=T.max=o;else if(T.min<o)T.min=o;T.min+=15000;T.max=Math.max(T.max+15000,T.min);scriviLS(LT,T);pianifica();aggTimer()});
 $('tMeno').addEventListener('click',()=>{if(!T)return;const o=Date.now();if(T.max<=o)return;T.min=Math.max(o,T.min-15000);T.max=Math.max(o,T.max-15000);scriviLS(LT,T);pianifica();aggTimer()});
-function accendiSuono(si){suono=si;scriviLS(LU,suono?null:0);iconaSuono();if(suono){audio();pianifica()}else{zitto();zittaVoce();spegni(prove);prove=[]}if(sel==='scheda')tieni()}
+function accendiSuono(si){suono=si;scriviLS(LU,suono?null:0);iconaSuono();if(suono){audio();pianifica()}else{zitto();spegni(prove);prove=[]}if(sel==='scheda')tieni()}
 $('tSuono').addEventListener('click',()=>{accendiSuono(!suono);toast(suono?'Suono acceso: un tono al recupero minimo, più toni alla fine.':'Suono spento.',null,suono?3500:2000)});
 
 /* ---------- salva la seduta: solo serie con ✓ o con le ripetizioni ---------- */
@@ -846,7 +843,7 @@ $('view').addEventListener('change',async e=>{
   if(t.id==='stGiro'){statGiro=t.value;return renderStorico()}
   if(t.id==='stPal'){statP=t.value;return renderStorico()}
   if(t.id==='stEs'||t.id==='stW'){if(t.id==='stW')statW=t.value;else{statEs=t.value;statW=[...vista(statP),...scheda.sedute].find(w=>w.esercizi.some(x=>kx(x)===statEs))?.id||'';$('stW').value=statW}$('stCarichi').innerHTML=vCarichi();return disegna()}
-  if(t.dataset.imp){imp[t.dataset.imp]=t.checked;salvaImp();if(t.dataset.imp==='vibra'&&t.checked)vibra([200]);if(t.dataset.imp==='voce')t.checked?di('Ancora 15 secondi'):zittaVoce();return sveglio()}
+  if(t.dataset.imp){imp[t.dataset.imp]=t.checked;salvaImp();if(t.dataset.imp==='vibra'&&t.checked)vibra([200]);if(t.dataset.imp==='voce')t.checked?provaVoce():(spegni(prove),prove=[],pianifica());return sveglio()}
   if(t.dataset.nuovo){const a={...cfg.abituati};if(t.checked)delete a[t.dataset.nuovo];else a[t.dataset.nuovo]=oggi();
     try{await scriviCfg({abituati:a})}catch(x){toast('Non sono riuscito a salvare.')}return tieni()}
   if(t.id==='impFile'&&t.files[0]){try{leggiBackup(await t.files[0].text())}catch(x){importo=null;toast('Questo file non è un backup di questa app.')}return renderStorico()}
