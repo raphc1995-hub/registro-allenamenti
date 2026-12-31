@@ -11,6 +11,7 @@ Se l'utente allega un file `registro-allenamenti-*.json` o `.txt` (il suo backup
 - `docs/` è il sito (GitHub Pages, ramo `main`, cartella `/docs`): quello che arriva su `main` arriva sul telefono.
   - `index.html`: pagina e stili. `app.js`: tutta la logica, JavaScript semplice, nessuna compilazione e nessuna libreria.
   - `sw.js`: copia dei file per usare l'app senza rete. **Un file nuovo in `docs/` va aggiunto all'elenco `FILE`.** Non serve cambiare un numero di versione: l'app si accorge da sola dei file diversi e mostra «Aggiorna».
+  - `voce/*.mp3`: le tre frasi del timer («Recupero minimo finito, puoi partire.», «Ancora quindici secondi.», «Si riparte!»), registrate con `edge-tts`, voce `en-US-BrianMultilingualNeural`, velocità `+14%`. Per cambiarne una si rifà il file con lo stesso nome.
 - `VERSIONI.md`: nome e descrizione di ogni versione. **Ogni novità è un commit separato**, con una riga lì e la costante `VERSIONE` in `app.js` aggiornata, così si può togliere da sola.
 - `prove/dati-finti.json`: backup inventato, da caricare al primo avvio per provare. `prove/controlla.js`: controlli automatici.
 
@@ -35,6 +36,9 @@ La scheda non è qui: è nel backup, alla voce `scheda`. Quindi:
 - Dopo il salvataggio il workout resta visibile e compilato. Oltre l'ultimo giro si può proseguire con i suoi RIR. Il deload non è obbligatorio.
 - Un solo esercizio aperto alla volta, schermate compatte. Conta la semplicità d'uso in palestra.
 - Niente peso corporeo nell'app. Nessun invio di dati fuori dal telefono, con una sola eccezione voluta dall'utente: il backup automatico su un suo deposito GitHub **privato**, spento finché non lo attiva. Nessuna statistica d'uso, nessuna libreria esterna.
+
+## Se la pubblicazione resta bloccata
+Il sito si aggiorna di solito in un minuto. Se la pubblicazione resta «in coda», non annullarla né riavviarla: il riavvio può restare appeso senza poter più essere fermato. Il telefono continua con la versione che ha. Guarda githubstatus.com; la prossima modifica vera su `main` fa partire una pubblicazione nuova.
 
 ## Prima di consegnare una modifica
 1. `node prove/controlla.js`
